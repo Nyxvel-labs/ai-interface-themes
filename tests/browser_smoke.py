@@ -118,10 +118,12 @@ def gemini(page):
     assert computed(page, composer, "background-color") == "rgba(11, 22, 43, 0.45)"
     assert computed(page, "chat-spark-toggle .gem-segmented-button-row-slider", "background-color") == "rgba(75, 100, 180, 0.65)"
     assert computed(page, "#spark-chat", "background-color") == "rgba(0, 0, 0, 0)"
+    assert computed(page, "#spark-task", "background-color") == "rgb(40, 51, 68)"
     # Dynamic toggle between Chat and Tasks
     page.locator("#spark-chat").evaluate("el => el.setAttribute('aria-pressed', 'false')")
     page.locator("#spark-task").evaluate("el => el.setAttribute('aria-pressed', 'true')")
     assert computed(page, "#spark-task", "background-color") == "rgba(0, 0, 0, 0)"
+    assert computed(page, "#spark-chat", "background-color") == "rgb(40, 51, 68)"
 
     assert "NYXVEL" in computed(page, composer, "content", "::before")
     assert "BEYOND THE KNOWN" in computed(page, composer, "content", "::after")
