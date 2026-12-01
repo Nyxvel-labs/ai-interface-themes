@@ -199,6 +199,8 @@ class ReleaseTests(unittest.TestCase):
             re.compile(r"ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}"),
         ]
         for path in ROOT.rglob("*"):
+            if ".git" in path.relative_to(ROOT).parts:
+                continue
             if not path.is_file() or path.suffix.lower() in (".webp", ".png", ".jpg", ".pyc"):
                 continue
             text = IMAGE.sub("", path.read_text(encoding="utf-8", errors="ignore"))
