@@ -1,0 +1,9 @@
+* text=auto
+*.css text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.webp binary
+styles/*.user.css linguist-generated=true
