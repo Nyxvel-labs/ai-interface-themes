@@ -1,0 +1,143 @@
+:root {
+  --nx-wallpaper: url("../../assets/nocturne.webp");
+  --nx-edge: rgb(138 168 208 / 18%);
+  --nx-focus: #aecbf2;
+  --nx-focus-fill: rgb(116 152 204 / 12%);
+  --nx-glass: rgb(8 17 31 / 78%);
+  --nx-glass-focused: rgb(10 21 37 / 86%);
+  --nx-glass-border: rgb(138 168 208 / 18%);
+  --nx-glass-border-focused: rgb(158 188 228 / 34%);
+  --nx-glass-highlight: rgb(196 218 246 / 7%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --nx-glass: rgb(10 20 36 / 96%);
+    --nx-glass-focused: rgb(12 24 42 / 98%);
+  }
+}
+
+main[data-app-shell-main-surface="browser"] {
+  background-color: #081322 !important;
+}
+
+/* When the nested home surface exists it owns the paint, even without a shell.
+   Some layouts expose only the outer shell and the home composer. */
+[role="main"][class*="home-main-content"],
+[data-app-shell-main-surface="browser"]:has([class*="home-composer-layout"]):not(:has([role="main"][class*="home-main-content"])) {
+  background: var(--nx-night) var(--nx-wallpaper) center / cover no-repeat !important;
+}
+
+[role="main"][class*="home-main-content"] {
+  position: relative;
+
+  &::after {
+    content: "COGNITIVE FRONTIER";
+    content: "COGNITIVE FRONTIER" / "";
+    position: absolute;
+    right: 3vw;
+    bottom: 4vh;
+    z-index: 1;
+    pointer-events: none;
+    color: var(--nx-muted);
+    font: 400 var(--nx-caption-size)/1.5 var(--nx-display-font);
+    letter-spacing: var(--nx-caption-tracking);
+  }
+
+  /* Prefer the innermost greeting. A nested heading must produce one wordmark.
+     Keep the native text in the DOM and leave editors and actionable headings alone. */
+  & [class*="home-composer-layout"] :is(
+    [data-testid="welcome-message"], [data-testid="welcome-message"] h1, [class*="basis-4/9"] h1
+  ):not(:is(
+    [contenteditable], [contenteditable] *, form *, [data-composer-body] *,
+    button, a, input, [role="button"], [role="link"]
+  )):not(:has(h1, [data-testid="welcome-message"], [contenteditable], button, a, input, [role="button"], [role="link"])) {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    text-align: center !important;
+
+    & :is(span, strong, em, div, p) {
+      font-size: inherit !important;
+      line-height: inherit !important;
+    }
+
+    &::before,
+    &::after {
+      display: block;
+      pointer-events: none;
+    }
+
+    &::before {
+      content: "NYXVEL";
+      content: "NYXVEL" / "";
+      color: var(--nx-ink);
+      font: 400 var(--nx-wordmark-size)/1.15 var(--nx-display-font);
+      letter-spacing: var(--nx-wordmark-tracking);
+      text-indent: var(--nx-wordmark-tracking);
+      text-shadow: 0 2px 20px #09182e;
+    }
+
+    &::after {
+      content: "INTO THE UNKNOWN";
+      content: "INTO THE UNKNOWN" / "";
+      margin-block: 0.75rem 1.5rem;
+      color: var(--nx-muted);
+      font: 400 var(--nx-caption-size)/1.6 var(--nx-display-font);
+      letter-spacing: var(--nx-caption-tracking);
+      text-indent: var(--nx-caption-tracking);
+    }
+  }
+
+  & [data-home-below-composer],
+  & [data-home-below-composer] * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Keep the supplied active-page fallback while a conversation is mounting.
+   A persistent #thread can also exist on home, where the home paint takes priority. */
+:is(
+  [data-app-shell-active-page="true"] main[data-app-shell-main-surface="browser"],
+  [data-app-shell-main-surface="browser"]:has(#thread, [data-message-author-role], [data-testid^="conversation-turn-"])
+):not([class*="home-main-content"]):not(:has([class*="home-composer-layout"], [class*="home-main-content"])) {
+  background:
+    linear-gradient(90deg, rgb(5 14 27 / 28%), rgb(5 14 27 / 87%) 31% 69%, rgb(5 14 27 / 28%)),
+    var(--nx-night) var(--nx-wallpaper) center / cover no-repeat !important;
+
+  /* Other active routes can share the outer shell. Clear inner backplates
+     and gray-black bottom docks only after a thread or turn identifies the conversation. */
+  &:has(#thread, [data-message-author-role], [data-testid^="conversation-turn-"])
+    :is(
+      #thread,
+      #thread-bottom-container,
+      #thread-bottom,
+      [role="main"],
+      [data-app-shell-main-content-layout],
+      [class*="content-fade"]:has([data-composer-body], #prompt-textarea)
+    ) {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  &:has(#thread, [data-message-author-role], [data-testid^="conversation-turn-"])
+    :is(
+      #thread-bottom-container,
+      #thread-bottom,
+      [class*="content-fade"]:has([data-composer-body], #prompt-textarea)
+    )::before,
+  &:has(#thread, [data-message-author-role], [data-testid^="conversation-turn-"])
+    :is(
+      #thread-bottom-container,
+      #thread-bottom,
+      [class*="content-fade"]:has([data-composer-body], #prompt-textarea)
+    )::after {
+    background: transparent !important;
+  }
+}
+
+@media (max-width: 700px), (max-height: 480px) {
+  [role="main"][class*="home-main-content"]::after {
+    display: none;
+  }
+}

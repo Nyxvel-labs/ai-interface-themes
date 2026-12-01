@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event Horizon • local regression fixture</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #f0f2fa; background: #182331; font: 16px/1.5 system-ui, sans-serif; }
+  bard-app { min-height: 100vh; display: grid; grid-template-columns: 14rem minmax(0, 1fr); background: #152030; }
+  side-navigation-v2 { display: block; padding: 1.5rem 1rem; }
+  button, a { font: inherit; color: inherit; }
+  button { padding: .45rem .7rem; border: 0; border-radius: 1rem; background: transparent; }
+  main { display: grid; min-height: 100vh; align-content: center; justify-items: center; gap: 1rem; padding: 1rem; background: #192431; }
+  chat-spark-toggle { display: inline-flex; position: relative; gap: .25rem; }
+  .gem-segmented-button-row-slider { position: absolute; inset: 0; width: 50%; background: #333; }
+  .gem-segmented-button-action[aria-pressed="true"] { background: #222; }
+  input-area-v2 { display: block; width: min(100%, 42rem); background: #1e1f20; }
+  .input-area-container { width: 100%; padding: 1rem 1.25rem; }
+  .text-input-field { outline-offset: 4px; min-height: 1.5em; }
+  .conversation-container { width: 100%; }
+  model-response, user-query, immersive-panel, zero-state, modular-zero-state, assistant-messages-primary, desktop-get-app-button { display: block; }
+  @media(max-width:700px) { bard-app { grid-template-columns: 1fr; } side-navigation-v2 { display: none; } }
+</style>
+<body>
+<bard-app>
+  <side-navigation-v2>
+    <p>Conversations</p><a class="chat-title" href="#chat">Night notes</a>
+    <button aria-label="Scheduled actions">Scheduled actions</button>
+    <button aria-label="Videos">Videos</button>
+    <button title="自定义">自定义</button>
+  </side-navigation-v2>
+  <main>
+    <chat-spark-toggle>
+      <div class="gem-segmented-button-row-slider"></div>
+      <button id="spark-chat" class="gem-segmented-button-action" aria-pressed="true">对话</button>
+      <button id="spark-task" class="gem-segmented-button-action" aria-pressed="false">任务</button>
+    </chat-spark-toggle>
+    <zero-state><h1 class="greeting">Welcome back</h1></zero-state>
+    <modular-zero-state><assistant-messages-primary><h1 id="modular-greeting">Hello, NYXVEL</h1></assistant-messages-primary></modular-zero-state>
+    <input-area-v2>
+      <div class="input-area-container"><div class="input-area-wrapper"><div class="text-input-field" role="textbox" contenteditable="true" aria-label="Prompt">Ask Gemini</div></div></div>
+    </input-area-v2>
+    <small class="disclaimer">Example service notice</small>
+  </main>
+</bard-app>
+<template id="response-template">
+  <article class="conversation-container"><user-query><p class="user-query-bubble-with-background">Show the result.</p></user-query>
+    <model-response><div class="markdown"><h1>A response heading</h1><h2>Details</h2><h3>Observations</h3>
+      <p>Reading text with <a href="#source" class="citation-chip">a citation</a>.</p>
+      <ul><li>List item</li></ul><blockquote>A quotation.</blockquote>
+      <pre><code>let example = 1;</code></pre><table><tr><th>Column</th></tr><tr><td>Value</td></tr></table>
+    </div><div class="response-actions"><button aria-label="Good response">Good</button></div></model-response>
+  </article>
+</template>
+</body>
+</html>

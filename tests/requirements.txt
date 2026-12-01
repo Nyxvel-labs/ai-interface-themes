@@ -1,0 +1,2 @@
+# Development only. Installing or building a theme requires no packages.
+playwright==1.62.0

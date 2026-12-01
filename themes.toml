@@ -1,0 +1,20 @@
+[project]
+namespace = "urn:nyxvel:ai-interface-themes"
+author = "NYXVEL"
+shared = ["src/shared/foundation.css"]
+
+[themes.chatgpt]
+name = "NYXVEL · Nocturne for ChatGPT"
+version = "1.0.6"
+description = "A snow-lit night sky, a quiet reading column and a frosted composer."
+host = "chatgpt.com"
+wallpaper = "assets/nocturne.webp"
+modules = ["src/chatgpt/canvas.css", "src/chatgpt/composer.css", "src/chatgpt/navigation.css"]
+
+[themes.gemini]
+name = "NYXVEL · Event Horizon for Gemini"
+version = "1.0.2"
+description = "A blue-violet nebula, an ice-lit composer and a typeset reading surface."
+host = "gemini.google.com"
+wallpaper = "assets/event-horizon.webp"
+modules = ["src/gemini/canvas.css", "src/gemini/composer.css", "src/gemini/reading.css", "src/gemini/navigation.css"]

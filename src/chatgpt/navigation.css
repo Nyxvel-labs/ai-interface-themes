@@ -1,0 +1,42 @@
+[data-app-shell-left-panel-appearance] {
+  background-color: rgb(7 17 31 / 88%) !important;
+  border-inline-end: 1px solid rgb(138 168 208 / 11%);
+}
+
+/* Mode toggle track and active slider. Uses stable DOM structure instead of obfuscated classes. */
+.bg-background-mode-toggle-track {
+  background-color: #122139 !important;
+}
+
+.bg-background-mode-toggle-track + span[aria-hidden="true"] {
+  background-color: #263B56 !important;
+}
+
+:is(nav, aside, [data-app-shell-left-panel-appearance]) :is(button, a, [role="button"]):is(
+  [aria-label*="usage" i], [aria-label*="quota" i], [aria-label*="limit" i],
+  [aria-label*="额度"], [aria-label*="限额"], [aria-label*="用量"],
+  [data-testid*="usage-limit" i], [data-testid*="quota" i]
+):is(:hover, :focus-visible) {
+  background-color: var(--nx-focus-fill);
+}
+
+/* Match the supplied meter's wrapper AND direct ring. The host owns the
+   stroke geometry, progress, accessible value and tooltip. */
+span.size-7.select-none:has(> svg[viewBox="2.5 2.5 27 27"]) {
+  --color-usage-meter-track: rgb(120 170 230 / 20%) !important;
+  color: #b8dfff !important;
+  transition: filter var(--nx-transition);
+
+  & > svg[viewBox="2.5 2.5 27 27"] path[stroke="currentColor"] {
+    stroke: #8bcaff !important;
+    filter: drop-shadow(0 0 2px rgb(100 180 255 / 60%));
+  }
+
+  & > span > svg {
+    color: #d4e6ff !important;
+  }
+
+  &:hover {
+    filter: brightness(1.2) drop-shadow(0 0 4px #528fd0);
+  }
+}

@@ -1,0 +1,98 @@
+.input-area-container {
+  background: rgba(11, 22, 43, 0.45) !important;
+  border: 1px solid #8ba6df !important;
+  border-radius: 20px !important;
+  box-shadow: 0 0 16px rgb(82 124 255 / 22%), 0 0 32px rgb(134 84 255 / 13%) !important;
+  transition: border-color var(--nx-transition), box-shadow var(--nx-transition);
+
+  &:focus-within {
+    border-color: var(--nx-focus) !important;
+    box-shadow: 0 0 18px rgb(82 124 255 / 36%), 0 0 32px rgb(134 84 255 / 22%) !important;
+  }
+
+  & :is(.text-input-field, rich-textarea, .text-input-field_textarea, .input-area, .input-area-wrapper) {
+    background: transparent !important;
+  }
+}
+
+input-area-v2 {
+  background-color: transparent !important;
+}
+
+/* The composer is the home anchor in the supplied style. A report can exist
+   before a chat turn mounts, so explicitly exclude report-only views too. */
+body:has(.input-area-container):not(:has(
+  model-response, user-query, immersive-panel, .deep-research-report, .research-report-container, .report-container
+)) {
+  & .input-area-container {
+    --nx-brand-gap: clamp(1.25rem, 8vh, 5.875rem);
+    position: relative;
+  }
+
+  & .input-area-container::before,
+  & .input-area-container::after {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    pointer-events: none;
+    text-align: center;
+  }
+
+  & .input-area-container::before {
+    content: "NYXVEL";
+    content: "NYXVEL" / "";
+    bottom: calc(100% + var(--nx-brand-gap) + 1.8rem);
+    padding-block-start: 0.55rem;
+    border-top: 1px solid rgb(169 194 255 / 48%);
+    border-radius: 50%;
+    color: var(--nx-ink);
+    font: 400 var(--nx-wordmark-size)/1.15 var(--nx-display-font);
+    letter-spacing: var(--nx-wordmark-tracking);
+    text-indent: var(--nx-wordmark-tracking);
+    text-shadow: 0 0 12px rgb(158 184 255 / 46%), 0 0 28px rgb(128 101 255 / 28%);
+  }
+
+  & .input-area-container::after {
+    content: "BEYOND THE KNOWN";
+    content: "BEYOND THE KNOWN" / "";
+    bottom: calc(100% + var(--nx-brand-gap));
+    color: #dbdefa;
+    font: 400 var(--nx-caption-size)/1.5 var(--nx-display-font);
+    letter-spacing: var(--nx-caption-tracking);
+    text-indent: var(--nx-caption-tracking);
+  }
+
+  /* Hide only the identifiable greeting. Settings and report headings can
+     coexist with a composer. Links, buttons and editors must stay reachable. */
+  & :is(greeting, greeting-component, .greeting-container, .greeting-text,
+        .greeting, .greeting-message, .greeting-title, .welcome-message,
+        .welcome-text, zero-state h1, zero-state h2):not(:is(
+    a, button, input, select, textarea, [tabindex], [contenteditable], [role="button"], [role="link"]
+  )):not(:has(
+    a, button, input, select, textarea, [tabindex], [contenteditable], [role="button"], [role="link"]
+  )) {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  & modular-zero-state assistant-messages-primary h1:not(:is(
+    a, button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [contenteditable], [role="button"], [role="link"]
+  )):not(:has(
+    a, button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [contenteditable], [role="button"], [role="link"]
+  )) {
+    visibility: hidden !important;
+  }
+
+  @media (min-width: 1100px) {
+    &:is(.sidenav-open, .side-nav-open, .sidebar-open) .input-area-container {
+      left: clamp(-72px, -3.2vw, -36px) !important;
+    }
+  }
+
+  @media (max-height: 650px) {
+    & .input-area-container {
+      --nx-brand-gap: 1.5rem;
+    }
+  }
+}

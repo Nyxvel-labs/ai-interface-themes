@@ -1,0 +1,101 @@
+:is(side-navigation, side-navigation-v2, bard-sidenav, .side-nav, .sidenav, mat-sidenav) {
+  background-color: rgb(8 18 35 / 94%) !important;
+  border-inline-end: 1px solid var(--nx-edge);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+
+  & :is(button, a, [role="link"]) {
+    text-shadow: 0 1px 3px #080f1c;
+  }
+
+  & :is(button, a):is(:hover, :focus-visible) {
+    background-color: var(--nx-focus-fill) !important;
+    box-shadow: inset 2px 0 var(--nx-ice);
+    color: #d2e2ff !important;
+  }
+
+  & :is(.conversation-title, .conversation-title-text, .chat-title) {
+    color: var(--nx-ink) !important;
+    font-size: 0.875rem !important;
+  }
+
+  /* Keep localized cleanup inside the sidebar. A conversation can contain
+     genuine links with the same visible label or accessible name. */
+  & :is(button, a, [role="button"], [role="link"]):is(
+    [aria-label="已安排"], [aria-label="自定义"], [aria-label="视频"],
+    [aria-label="Scheduled"], [aria-label="Scheduled actions"], [aria-label="Gems"], [aria-label="Videos"],
+    [title="已安排"], [title="自定义"], [title="视频"]
+  ) {
+    display: none !important;
+  }
+}
+
+:is(.deep-research-report, .research-report-container, .report-container, immersive-panel) {
+  background-color: var(--nx-deep) !important;
+  color: var(--nx-ink) !important;
+}
+
+:is(.mat-mdc-menu-panel, .mat-mdc-dialog-surface, .cdk-overlay-pane .mat-mdc-menu-content) {
+  background-color: var(--nx-panel) !important;
+  color: var(--nx-ink) !important;
+  border: 1px solid var(--nx-edge);
+}
+
+chat-spark-toggle .gem-segmented-button-row-slider {
+  background-color: rgba(75, 100, 180, 0.65) !important;
+}
+
+chat-spark-toggle button.gem-segmented-button-action[aria-pressed="true"] {
+  background-color: transparent !important;
+}
+
+:is(button, a):is([aria-label*="Google Account"], [aria-label*="Google 账号"],
+    [aria-label*="Google 帐号"], [aria-label*="Google 账户"]) img,
+img:is(.avatar, .profile-picture, .account-avatar) {
+  border-radius: 50% !important;
+  outline: 1px solid var(--nx-ice);
+  box-shadow: 0 0 0 2px #111c2e, 0 0 0 3px #a5a1d9, 0 0 12px rgb(82 124 255 / 44%) !important;
+}
+
+:is(.account-name, .profile-name) {
+  color: var(--nx-ink) !important;
+  letter-spacing: 0.06em;
+}
+
+:is(.pro-badge, .subscription-badge) {
+  background: linear-gradient(120deg, #283e66, #463861) !important;
+  color: #e5edff !important;
+  border-radius: 8px;
+}
+
+/* Same-document display only. These selectors can never redact account data. */
+:is(.account-email, .profile-email, .user-email),
+:is(disclaimer, disclaimer-text, .disclaimer, .disclaimer-text, .gemini-disclaimer,
+    .input-area-disclaimer, .footer-disclaimer, .hallucination-disclaimer,
+    .hallucination-disclaimer-text, .disclaimer-container, .disclaimer-message,
+    hallucination-disclaimer, hallucination-disclaimer-text, [data-test-id="disclaimer"],
+    [data-test-id="disclaimer-text"], [data-testid="disclaimer"], [data-testid="hallucination-disclaimer"]) {
+  visibility: hidden !important;
+}
+
+desktop-get-app-button,
+top-bar-actions gen-button:is([iconname="download"], [fonticonname="download"]),
+:is(button, a, [role="button"]):is([aria-label="下载应用"], [aria-label="Download app"],
+    [title="下载应用"], [title="Download app"], [aria-label="升级到 Google AI Ultra"],
+    [aria-label="Upgrade to Google AI Ultra"]) {
+  display: none !important;
+}
+
+:is(.response-footer, .response-actions) button:is([aria-label="点赞"], [aria-label="点踩"],
+    [aria-label="Good response"], [aria-label="Bad response"]) {
+  opacity: 0.62;
+}
+
+:is(.response-footer, .response-actions):is(:hover, :focus-within) button {
+  opacity: 1;
+}
+
+:root,
+:is(mat-sidenav-content, .chat-history, .chat-history-container, infinite-scroller) {
+  scrollbar-width: thin;
+}

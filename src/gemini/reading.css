@@ -1,0 +1,116 @@
+.user-query-bubble-with-background {
+  background: linear-gradient(135deg, rgb(27 48 85 / 94%), rgb(42 36 72 / 94%)) !important;
+  border: 1px solid var(--nx-edge);
+  box-shadow: inset 0 1px rgb(181 202 255 / 14%);
+  color: var(--nx-ink) !important;
+  font-size: 1rem !important;
+  line-height: 1.7 !important;
+}
+
+:is(model-response, .markdown) {
+  color: var(--nx-ink) !important;
+  font-family: var(--nx-ui-font) !important;
+  line-height: 1.78;
+}
+
+:is(model-response, .markdown) h1 {
+  color: var(--nx-ice) !important;
+  letter-spacing: 0.02em;
+}
+:is(model-response, .markdown) h2 { color: #c0d3f9 !important; }
+:is(model-response, .markdown) h3 { color: var(--nx-violet) !important; }
+:is(model-response, .markdown) strong { color: #f5f7ff !important; }
+
+.markdown {
+  & :is(h1, h2, h3) {
+    font-weight: 600;
+  }
+
+  & a {
+    color: var(--nx-ice) !important;
+    text-underline-offset: 0.18em;
+  }
+
+  & :is(p, li) {
+    line-height: inherit;
+    letter-spacing: 0.012em;
+  }
+
+  & table {
+    border-collapse: collapse;
+  }
+
+  & :is(th, td) {
+    border-color: var(--nx-edge) !important;
+  }
+
+  & th {
+    background-color: #1b2c48 !important;
+    color: #d2dffc !important;
+  }
+
+  & tr:nth-child(even) td {
+    background-color: rgb(44 58 94 / 40%);
+  }
+
+  & pre {
+    background-color: #0a1320 !important;
+    border: 1px solid #455c82;
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+
+  & :is(code, pre) {
+    font-family: "Cascadia Code", Consolas, ui-monospace, monospace !important;
+  }
+
+  & blockquote {
+    background-color: rgb(14 26 48 / 83%) !important;
+    border-inline-start: 2px solid var(--nx-ice) !important;
+    border-radius: 0 10px 10px 0;
+    padding: 0.75rem 1rem;
+  }
+}
+
+:is(model-response, .deep-research-report, .research-report-container, .report-container, immersive-panel) .markdown {
+  font-size: 1.0625rem !important;
+  line-height: 1.85 !important;
+
+  & :is(p, li) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
+
+  & p {
+    margin-block: 0 1em;
+  }
+
+  & :is(h1, h2, h3) {
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+    margin-block: 1.25em 0.55em;
+    text-shadow: 0 1px 3px #080f1c;
+  }
+
+  & h1 { font-size: 1.65em !important; }
+  & h2 { font-size: 1.3em !important; }
+  & h3 { font-size: 1.14em !important; }
+  & strong { font-weight: 650; }
+}
+
+@media (min-width: 1200px) {
+  body:has(model-response, user-query) {
+    & :is(.conversation-container, .conversation-turn, .chat-history, .chat-history-container) {
+      --conversation-max-width: 920px;
+    }
+
+    & :is(.conversation-container, .conversation-turn) {
+      max-width: 920px !important;
+    }
+  }
+}
+
+:is(.source-chip, .citation-chip, .source-link) {
+  background-color: #253653 !important;
+  color: #d3e2ff !important;
+}

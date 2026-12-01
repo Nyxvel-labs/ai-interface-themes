@@ -1,0 +1,69 @@
+:root {
+  --nx-wallpaper: url("../../assets/event-horizon.webp");
+  --nx-display-font: "Segoe UI Light", "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  background-color: var(--nx-night) !important;
+}
+
+body {
+  isolation: isolate;
+  font-family: var(--nx-ui-font) !important;
+}
+
+/* The isolated body paints the canvas behind its children. A screen blend on
+   top of the document would tint the prompt, report, images and open menus. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--nx-wallpaper) center / cover no-repeat;
+  opacity: 0.94;
+}
+
+body:has(model-response, user-query)::after {
+  background-image:
+    linear-gradient(90deg, rgb(5 14 27 / 16%), rgb(5 14 27 / 66%) 32% 68%, rgb(5 14 27 / 16%)),
+    var(--nx-wallpaper);
+  opacity: 0.88;
+}
+
+/* Opaque application shells can cover a lower canvas. Limit transparency
+   to page backplates. Menus, dialogs and reports own their own surfaces. */
+:is(bard-app, chat-app, main-view, chat-window, bard-sidenav-content,
+    mat-sidenav-container, mat-sidenav-content, .mat-drawer-container,
+    .mat-drawer-content, .chat-container, .chat-history, .chat-history-container,
+    .conversation-container, .conversation-turn, infinite-scroller),
+bard-app main {
+  background-color: transparent !important;
+}
+
+body::before {
+  content: "INTELLIGENCE LAB";
+  content: "INTELLIGENCE LAB" / "";
+  position: fixed;
+  right: 3vw;
+  bottom: 4vh;
+  z-index: 1;
+  pointer-events: none;
+  padding: 0 0 0.4rem 1rem;
+  border-bottom: 1px solid var(--nx-edge);
+  color: var(--nx-muted);
+  font: 400 var(--nx-caption-size)/1.5 var(--nx-display-font);
+  letter-spacing: var(--nx-caption-tracking);
+  text-shadow: 0 1px 6px #152643;
+}
+
+body:has(dialog[open], [role="dialog"]:not([aria-hidden="true"]), .mat-mdc-menu-panel)::before {
+  display: none;
+}
+
+@media (max-width: 700px), (max-height: 480px) {
+  body::before {
+    display: none;
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nocturne • local regression fixture</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #e7eaf0; background: #17202c; font: 16px/1.5 system-ui, sans-serif; }
+  #layout { display: flex; min-height: 100vh; }
+  aside { width: 13rem; padding: 1rem; }
+  main { flex: 1; min-width: 0; }
+  [role="main"] { min-height: 100vh; display: grid; align-content: center; padding: 1rem; }
+  .home-composer-layout { width: min(100%, 44rem); margin: auto; }
+  [data-composer-body] { padding: .6rem; border: 1px solid #555; border-radius: 1.5rem; }
+  [data-composer-rows] { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: .5rem; }
+  [data-composer-input-layout] { min-width: 0; }
+  [contenteditable] { min-width: 0; outline-offset: 2px; overflow-wrap: anywhere; }
+  [contenteditable] p { margin: .3rem; }
+  button { font: inherit; color: inherit; background: transparent; border: 0; border-radius: 1rem; padding: .4rem .7rem; }
+  .size-7 { display: inline-flex; width: 28px; }
+  .mode-toggle { position: relative; display: inline-flex; gap: .25rem; padding: .2rem; }
+  .bg-background-mode-toggle-track { position: absolute; inset: 0; background: #222; }
+  .bg-background-mode-toggle-track + span[aria-hidden="true"] { position: absolute; inset: 2px; width: 50%; background: #444; }
+  [data-composer-utility-rail] { padding: .25rem .5rem; background: #212121; }
+  [data-home-below-composer] { text-align: center; }
+  @media(max-width:700px) { aside { display: none; } }
+</style>
+<body>
+<div id="layout" data-app-shell-active-page="true">
+  <aside data-app-shell-left-panel-appearance>
+    <nav>
+      <div class="mode-toggle">
+        <span class="bg-background-mode-toggle-track"></span>
+        <span aria-hidden="true" id="mode-slider"></span>
+        <button aria-pressed="true">Chat</button>
+        <button aria-pressed="false">Work</button>
+      </div>
+      <p>Conversations</p><button aria-label="Usage limit">
+      <span class="size-7 select-none">
+        <svg viewBox="2.5 2.5 27 27" role="img" aria-label="Example meter">
+          <path id="ring" d="M5 16a11 11 0 0 1 22 0" fill="none" stroke="currentColor" stroke-dasharray="13 42"/>
+        </svg><span><svg width="1" height="1" aria-hidden="true"></svg></span>
+      </span> Usage</button>
+    </nav>
+  </aside>
+  <main data-app-shell-main-surface="browser">
+    <section role="main" class="home-main-content">
+      <div class="home-composer-layout">
+        <div class="basis-4/9"><div data-testid="welcome-message"><h1 id="greeting">How can I help?</h1></div></div>
+        <div data-composer-body>
+          <div data-composer-rows="stacked">
+            <div id="editor-cell"><div data-composer-input><div data-composer-input-layout>
+              <div class="ProseMirror" id="prompt-textarea" role="textbox" aria-label="Prompt" contenteditable="true"><p>Ask a question</p></div>
+            </div></div></div>
+            <div data-composer-leading-controls><button aria-label="Attach a file">＋</button></div>
+            <div data-composer-trailing-controls><button aria-label="使用 ChatGPT Work">Work</button></div>
+          </div>
+          <div data-composer-utility-rail><button>Rail action</button></div>
+        </div>
+        <div data-responsive-home-utility-bar><button>Tools</button></div>
+        <div data-home-below-composer>Suggested prompts</div>
+      </div>
+    </section>
+  </main>
+</div>
+<template id="thread-template">
+  <section id="thread" role="main"><article data-testid="conversation-turn-1">
+    <div data-message-author-role="assistant"><h1>A heading in a reply</h1><p>The response stays in the reading column.</p>
+      <svg viewBox="2.5 2.5 27 27"><path id="ordinary-path" stroke="currentColor"/></svg>
+    </div>
+  </article></section>
+</template>
+</body>
+</html>

@@ -1,0 +1,46 @@
+/* Shared palette and type. Each adapter owns its wallpaper and surface selectors. */
+:root {
+  --nx-night: #081322;
+  --nx-deep: #0c192c;
+  --nx-panel: #122139;
+  --nx-ink: #e4ecfa;
+  --nx-muted: #c0cfe6;
+  --nx-ice: #abceff;
+  --nx-violet: #c9bbf6;
+  --nx-edge: rgb(150 188 241 / 25%);
+  --nx-focus: #b7d5ff;
+  --nx-focus-fill: rgb(125 169 235 / 14%);
+  --nx-glass: rgb(12 26 47 / 90%);
+  --nx-glass-focused: rgb(14 31 54 / 96%);
+  --nx-selection: #365983;
+  --nx-scroll-thumb: #52688a;
+  --nx-display-font: "Bodoni MT", Didot, "Times New Roman", serif;
+  --nx-ui-font: "Segoe UI", "Source Han Sans SC", "Noto Sans CJK SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --nx-wordmark-size: clamp(2.625rem, 5vw, 5.75rem);
+  --nx-wordmark-tracking: 0.30em;
+  --nx-caption-size: clamp(0.75rem, 1.1vw, 1.125rem);
+  --nx-caption-tracking: 0.26em;
+  --nx-transition: 180ms ease;
+
+  color-scheme: dark;
+  scrollbar-color: var(--nx-scroll-thumb) transparent;
+}
+
+::selection {
+  color: #fff;
+  background-color: var(--nx-selection);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--nx-scroll-thumb);
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nx-transition: 0s;
+  }
+}
