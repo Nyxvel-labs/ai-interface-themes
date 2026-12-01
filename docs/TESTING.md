@@ -6,7 +6,7 @@ Historical record for the **integration release** (**Nocturne `1.0.5`** / **Even
 
 | Check | Status | Evidence and boundary |
 | --- | --- | --- |
-| Clean build, `--check`, and `--release-dir` export | **Passed locally** | `python tools/build.py` and `python tools/build.py --check` passed on Python 3.10.16 (`themes.toml` independent versions `1.0.5` and `1.0.2`). Clean temp-tree rebuild, stale-file detection, recovery, atomic failure rollback, and versioned `--release-dir` export all passed in `tests/test_release.py`. |
+| Clean build, `--check`, and `--release-dir` export | **Passed locally** | `python tools/build.py` and `python tools/build.py --check` passed on Python 3.10.16 (`themes.toml` independent versions `1.0.5` and `1.0.2`). The release tests covered a clean temporary-tree rebuild, stale-file detection and recovery, preservation of existing styles when a source module was missing, and versioned export. |
 | Baseline diff audit (`chatgpt-v1.0.5.user.css`, `gemini-v1.0.2.user.css`) | **Passed locally** | Rebuilt `styles/gemini.user.css` (`985,138` bytes) is **byte-for-byte identical** to baseline `gemini-v1.0.2.user.css`. Rebuilt `styles/chatgpt.user.css` (`1,290,125` bytes) differs from pre-integration `chatgpt-v1.0.5.user.css` (`1,289,924` bytes) **only** by relocating ChatGPT's 8 obsidian-navy `:root` token overrides and 5-line `@media (prefers-reduced-transparency: reduce)` block from `src/shared/foundation.css` into `src/chatgpt/canvas.css` so shared tokens do not leak into Gemini; effective resolved CSS tokens and rules on `chatgpt.com` are identical. |
 | Metadata, scope, independent versions, and zero external resources | **Passed locally** | Verified distinct `@name`, independent `@version` (`1.0.5` / `1.0.2`), single exact `https://chatgpt.com/` and `https://gemini.google.com/` scopes, `forced-colors: none` guard, MIT license header, and zero `@import`, `@font-face`, or remote `http(s)://` URLs in CSS rules. |
 | CSS syntax parsing & variable resolution | **Passed locally** | Parsed both shipped bundles with `tinycss2 1.3.0` (zero syntax error tokens), verified balanced `{}` / `()` and zero invalid pseudo-element nesting inside `:is()` / `:where()`, and verified every `var(--nx-*)` resolves within its own bundle. |
@@ -33,6 +33,7 @@ Historical record for the **integration release** (**Nocturne `1.0.5`** / **Even
 3. **Platform font availability on Gemini:** `"Segoe UI Light"` is preinstalled on Windows; macOS and Linux fall back to `"Segoe UI"` / system `sans-serif`.
 4. **Repository size from lossless original:** `assets/originals/event-horizon.webp` is `6.34 MB` (preserved for archival re-encoding). Keep in mind if publishing to GitHub without Git LFS.
 5. **Cosmetic email hiding on Gemini:** Hiding `.account-email` / `.profile-email` / `.user-email` via `visibility: hidden` affects same-document display only and provides no privacy or redaction guarantee.
+6. **ChatGPT composer markup:** In a synthetic fixture, a single `form` carrying both `data-type="unified-composer"` and `data-composer-body` lost its glass fill and focus shadow. The live site's use of this markup remains unverified.
 
 ## 4. Reproduce the checks
 
@@ -40,6 +41,10 @@ Historical record for the **integration release** (**Nocturne `1.0.5`** / **Even
 python tools/build.py --check
 python -m unittest discover -s tests -v
 ```
+
+The privacy check includes project source, configuration (including dotfiles), canonical installers, and any unpacked release exports inside the checkout. It skips Git metadata, local virtual environments, common cache directories, and known binary assets. Matches report the relative file path, line number, and rule category.
+
+The export regression tests cover an invalid destination and a failure while replacing the second export. Both preserve existing canonical styles. A late replacement failure can leave earlier outputs in place because each file is replaced separately.
 
 Optional Playwright fixture run (requires installing Playwright and browser binaries):
 
@@ -58,7 +63,7 @@ python tests/browser_smoke.py --browser firefox
 | [ ] | ChatGPT `1.0.5` | Work mode & standard chat: type multiline text, CJK IME, attach files, open tools, send/stop, check usage ring. | Compact 3-cell grid yields gracefully on attachments or multiline input; buttons remain reachable; native usage ring data and tooltip match native view. |
 | [ ] | Gemini `1.0.2` | Install `gemini-v1.0.2.user.css` in Stylus with legacy `V7 FINAL` disabled. Inspect home screen & lower-right corner. | Native welcome heading hidden without layout jump; `NYXVEL`, `BEYOND THE KNOWN`, and `INTELLIGENCE LAB` all render in `"Segoe UI Light"` (on Windows); `.input-area-container` shows `0.45` translucent glass; `input-area-v2` is transparent. |
 | [ ] | Gemini `1.0.2` | Switch between Chat and Tasks in `chat-spark-toggle`. | Blue-violet slider (`rgba(75, 100, 180, 0.65)`) moves cleanly and remains visible under whichever button has `aria-pressed="true"`. |
-| [ ] | Gemini `1.0.2` | Open a long conversation, Deep Research report, menus, and dialogs. | No brand overlay in reports or threads; readable `17px`/violet hierarchy; opaque panels sit above the nebula backdrop; copy/citation/feedback controls work. |
+| [ ] | Gemini `1.0.2` | Open a long conversation, Deep Research report, menus, and dialogs. | The composer wordmark and subtitle disappear in reports and threads. The desktop `INTELLIGENCE LAB` corner signature remains visible and hides on narrow or short viewports and while matching menus or dialogs are open. Verify the readable `17px`/violet hierarchy, opaque panels over the nebula, and working copy/citation/feedback controls. |
 | [ ] | Both | Test `320px`/`390px` width, short landscape, 200% zoom, `forced-colors`, `prefers-reduced-motion`, and print preview. | No overflow or clipped controls; native presentation restored on print and forced colors. |
 
 ## 6. Public release update (Nocturne 1.0.6 / Event Horizon 1.0.2)

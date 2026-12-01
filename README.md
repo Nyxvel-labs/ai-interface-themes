@@ -49,7 +49,7 @@ Full evidence, boundaries, and known caveats are documented in [docs/TESTING.md]
 
 ## Maintain and build
 
-Python **3.10+** (standard library only; uses `tomllib` natively on Python 3.11+) builds both packages reproducibly from the repository root:
+Python **3.10+** builds both packages reproducibly from the repository root using only the standard library. Python 3.11+ uses `tomllib`. To retain Python 3.10 compatibility, keep `themes.toml` to simple section headers and single-line assignments with quoted strings or lists of quoted strings. In particular, keep each module list on one line.
 
 ```sh
 python tools/build.py
@@ -62,6 +62,8 @@ To also export standalone versioned installers (`chatgpt-v1.0.6.user.css`, `gemi
 ```sh
 python tools/build.py --release-dir dist
 ```
+
+The builder renders, validates destinations, and stages every output before replacing files. Versioned installers are replaced before the canonical files in `styles/`, so an export failure leaves canonical files intact. Each replacement is atomic for its own file. A later replacement failure can leave earlier files replaced, and the build can leave newly created output directories in place.
 
 | Path | Responsibility |
 | --- | --- |

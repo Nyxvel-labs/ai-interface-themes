@@ -9,6 +9,7 @@ import re
 import sys
 import tempfile
 import textwrap
+from contextlib import ExitStack
 from pathlib import Path
 
 try:
@@ -82,17 +83,20 @@ def render(project, theme, root=ROOT):
     )
 
 
-def write_style(path, data):
+def validate_output(path):
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_dir():
+        raise IsADirectoryError(f"Output target is a directory: {path}")
+
+
+def stage_style(path, data, cleanup):
     temp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
     temp_path = Path(temp.name)
-    try:
-        with temp:
-            temp.write(data)
-        temp_path.chmod(0o644)
-        temp_path.replace(path)
-    finally:
-        temp_path.unlink(missing_ok=True)
+    cleanup.callback(temp_path.unlink, missing_ok=True)
+    with temp:
+        temp.write(data)
+    temp_path.chmod(0o644)
+    return temp_path
 
 
 def main():
@@ -118,21 +122,29 @@ def main():
         if args.release_dir is not None:
             versioned[args.release_dir / f"{key}-v{theme['version']}.user.css"] = data
 
-    stale = False
-    for path, expected in outputs.items():
-        if args.check:
+    if args.check:
+        stale = False
+        for path, expected in outputs.items():
             current = path.is_file() and path.read_bytes() == expected
             print(f"{'OK' if current else 'STALE OR MISSING'}  {path.relative_to(ROOT)}")
             stale |= not current
-        else:
-            write_style(path, expected)
-            print(f"Built {path.relative_to(ROOT)} ({len(expected):,} bytes)")
+        return int(stale)
 
-    for path, expected in versioned.items():
-        write_style(path, expected)
-        print(f"Exported {path} ({len(expected):,} bytes)")
+    destinations = {**versioned, **outputs}
+    for path in destinations:
+        validate_output(path)
 
-    return int(stale)
+    # Stage every file before publishing. Finish exports before touching canonical styles.
+    with ExitStack() as cleanup:
+        staged = {path: stage_style(path, data, cleanup) for path, data in destinations.items()}
+        for path in versioned:
+            staged[path].replace(path)
+            print(f"Exported {path} ({len(versioned[path]):,} bytes)")
+        for path in outputs:
+            staged[path].replace(path)
+            print(f"Built {path.relative_to(ROOT)} ({len(outputs[path]):,} bytes)")
+
+    return 0
 
 
 if __name__ == "__main__":

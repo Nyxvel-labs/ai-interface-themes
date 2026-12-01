@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import importlib.util
+import os
 import re
 import shutil
 import subprocess
@@ -10,6 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,6 +22,15 @@ _BUILD_SPEC.loader.exec_module(_BUILD_MOD)
 CONFIG = _BUILD_MOD.load_manifest(ROOT / "themes.toml")
 HOSTS = {"chatgpt": "chatgpt.com", "gemini": "gemini.google.com"}
 IMAGE = re.compile(r'url\("data:image/webp;base64,([A-Za-z0-9+/=]+)"\)')
+LOCAL_DIRECTORIES = {
+    ".git", ".venv", "venv", "__pycache__", ".cache", ".pytest_cache", ".mypy_cache", ".ruff_cache",
+}
+BINARY_SUFFIXES = {".webp", ".png", ".jpg", ".pyc"}
+PRIVACY_RULES = {
+    "local path": re.compile(r"[A-Za-z]:\\Users\\|/(?:Users|home)/[A-Za-z0-9._-]+/"),
+    "email address": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
+    "API token": re.compile(r"ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}"),
+}
 
 
 def style(slug):
@@ -31,6 +42,33 @@ def build_at(root, *options):
         [sys.executable, str(root / "tools/build.py"), *options],
         cwd=root, text=True, capture_output=True, check=False,
     )
+
+
+def copy_build_inputs(tree):
+    for directory in ("src", "assets", "tools"):
+        shutil.copytree(ROOT / directory, tree / directory)
+    for name in ("themes.toml", "LICENSE"):
+        shutil.copy2(ROOT / name, tree)
+
+
+def privacy_violations(root):
+    # Include project dotfiles, canonical installers and exports even when untracked.
+    # Walk past only Git metadata, local environment/cache directories and known binary assets.
+    for directory, children, files in os.walk(root):
+        folder = Path(directory)
+        if folder != root and "pyvenv.cfg" in files:
+            children.clear()
+            continue
+        children[:] = sorted(set(children) - LOCAL_DIRECTORIES)
+        for name in sorted(files):
+            path = folder / name
+            if name == ".git" or path.suffix.lower() in BINARY_SUFFIXES or not path.is_file():
+                continue
+            text = IMAGE.sub("", path.read_text(encoding="utf-8", errors="ignore"))
+            for line_number, line in enumerate(text.splitlines(), start=1):
+                for category, pattern in PRIVACY_RULES.items():
+                    if pattern.search(line):
+                        yield f"{path.relative_to(root).as_posix()}:{line_number}: {category}"
 
 
 class ReleaseTests(unittest.TestCase):
@@ -192,28 +230,54 @@ class ReleaseTests(unittest.TestCase):
                 self.assertTrue((page.parent / url.split("#", 1)[0]).exists(), (page.name, url))
 
     def test_no_accidental_personal_data_or_local_paths(self):
-        patterns = [
-            re.compile(r"[A-Za-z]:\\Users\\"),
-            re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+/"),
-            re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
-            re.compile(r"ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}"),
-        ]
-        for path in ROOT.rglob("*"):
-            if ".git" in path.relative_to(ROOT).parts:
-                continue
-            if not path.is_file() or path.suffix.lower() in (".webp", ".png", ".jpg", ".pyc"):
-                continue
-            text = IMAGE.sub("", path.read_text(encoding="utf-8", errors="ignore"))
-            for pattern in patterns:
-                self.assertNotRegex(text, pattern, f"Sensitive pattern in {path.relative_to(ROOT)}")
+        self.assert_privacy_scan_clean(ROOT)
+
+    def assert_privacy_scan_clean(self, root):
+        violations = list(privacy_violations(root))
+        if violations:
+            self.fail("\n".join(violations))
+
+    def test_privacy_scan_includes_release_files_and_redacts_failures(self):
+        email = "example" + "@" + "sample.test"
+        local_path = "/".join(("", "home", "someone", "draft"))
+        token = "ghp_" + "A" * 20
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            fixtures = {
+                ".git/config": email,
+                "nested/.git": local_path,
+                ".venv/lib/package.py": email,
+                "venv/lib/package.py": email,
+                "custom-env/pyvenv.cfg": local_path,
+                "custom-env/lib/package.py": email,
+                "tests/__pycache__/cache.txt": token,
+                ".cache/tool.txt": token,
+                ".github/workflows/checks.yml": f"first line\nprivate context {email}",
+                "themes.toml": f"private context {local_path}",
+                "styles/chatgpt.user.css": f"first line\nsecond line\nprivate context {token}",
+                "dist/gemini-v1.0.2.user.css": email,
+            }
+            for name, content in fixtures.items():
+                path = tree / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+
+            with self.assertRaises(AssertionError) as failure:
+                self.assert_privacy_scan_clean(tree)
+            self.assertEqual(
+                str(failure.exception).splitlines(),
+                [
+                    "themes.toml:1: local path",
+                    ".github/workflows/checks.yml:2: email address",
+                    "dist/gemini-v1.0.2.user.css:1: email address",
+                    "styles/chatgpt.user.css:3: API token",
+                ],
+            )
 
     def test_clean_build_independent_bump_and_release_export(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp)
-            for directory in ("src", "assets", "tools"):
-                shutil.copytree(ROOT / directory, tree / directory)
-            for name in ("themes.toml", "LICENSE"):
-                shutil.copy2(ROOT / name, tree)
+            copy_build_inputs(tree)
             self.assertNotEqual(build_at(tree, "--check").returncode, 0)
             self.assertFalse((tree / "styles").exists())
 
@@ -239,7 +303,7 @@ class ReleaseTests(unittest.TestCase):
             self.assertNotEqual((tree / "styles/gemini.user.css").read_bytes(), before_gem)
             self.assertIn("@version      1.0.3", (tree / "styles/gemini.user.css").read_text(encoding="utf-8"))
 
-            # Restore manifest and check stale/atomic failure recovery
+            # Restore the manifest and check stale detection and render-failure handling.
             shutil.copy2(ROOT / "themes.toml", manifest)
             self.assertEqual(build_at(tree).returncode, 0)
             generated = tree / "styles/chatgpt.user.css"
@@ -256,6 +320,46 @@ class ReleaseTests(unittest.TestCase):
             self.assertNotEqual(build_at(tree).returncode, 0)
             for name, expected in before.items():
                 self.assertEqual((tree / "styles" / name).read_bytes(), expected)
+
+    def test_export_failure_preserves_canonical_styles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            copy_build_inputs(tree)
+            self.assertEqual(build_at(tree).returncode, 0)
+            canonical = {path: path.read_bytes() for path in (tree / "styles").iterdir()}
+            with (tree / "src/chatgpt/composer.css").open("a", encoding="utf-8") as css:
+                css.write("\n/* queued change */\n")
+            dist = tree / "dist"
+            dist.write_text("not a directory", encoding="utf-8")
+            result = build_at(tree, "--release-dir", str(dist))
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Build failed:", result.stderr)
+            self.assertEqual(dist.read_text(encoding="utf-8"), "not a directory")
+            self.assertEqual({path: path.read_bytes() for path in (tree / "styles").iterdir()}, canonical)
+
+            dist.unlink()
+            dist.mkdir()
+            first_export = dist / f"chatgpt-v{CONFIG['themes']['chatgpt']['version']}.user.css"
+            second_export = dist / f"gemini-v{CONFIG['themes']['gemini']['version']}.user.css"
+            replace = Path.replace
+
+            def replace_with_export_failure(source, target):
+                if target == second_export:
+                    raise OSError("simulated export replacement failure")
+                return replace(source, target)
+
+            with (
+                mock.patch.object(_BUILD_MOD, "ROOT", tree),
+                mock.patch.object(_BUILD_MOD, "MANIFEST", tree / "themes.toml"),
+                mock.patch.object(sys, "argv", ["build.py", "--release-dir", str(dist)]),
+                mock.patch.object(Path, "replace", replace_with_export_failure),
+                mock.patch("builtins.print"),
+            ):
+                with self.assertRaisesRegex(OSError, "simulated export replacement failure"):
+                    _BUILD_MOD.main()
+            self.assertIn(b"/* queued change */", first_export.read_bytes())
+            self.assertEqual(set(dist.iterdir()), {first_export})
+            self.assertEqual({path: path.read_bytes() for path in (tree / "styles").iterdir()}, canonical)
 
 
 if __name__ == "__main__":
