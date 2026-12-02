@@ -7,7 +7,7 @@ Each theme in **AI-Interface-Themes** manages its own semantic version independe
 ## Nocturne for ChatGPT (`chatgpt.com`)
 
 ### 1.0.7 — 2026-12-03
-- Tinted the native fade on the wrapper immediately above `[data-thread-scroll-footer]` in conversations with translucent navy. The wallpaper remains visible through the fade while the composer retains its glass treatment and native layout.
+- Tinted the native fade on the wrapper immediately above `[data-thread-scroll-footer]` in conversations with translucent navy. Wallpaper visibility through the fade improved in the fixture. The strip persisted in signed-in ChatGPT, and its paint source is under investigation.
 
 ### 1.0.6 — 2026-12-02
 - Excluded the utility rail from transparent composer resets to preserve its navy fill.

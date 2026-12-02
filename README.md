@@ -28,7 +28,7 @@ If your existing entry already updates from the installer URL above, check for u
 
 - **Static checks:** Release tests cover generated installers, host scopes, local documentation links, and wallpaper integrity.
 - **Browser fixtures:** The ChatGPT fixture exercises the footer fade over the wallpaper, history scrolling, sidebar layout, and drafts with attachments. The Gemini fixture covers wallpaper paint, mode toggles, and reading layout.
-- **Live sites:** Signed-in regression of Nocturne `1.0.7` is pending. The maintainer previously verified Event Horizon `1.0.2` in Stylus, including image attachments, sending and receiving a reply, and reading a long conversation.
+- **Live sites:** Nocturne `1.0.7` failed live acceptance because the footer strip persisted. The maintainer previously verified Event Horizon `1.0.2` in Stylus, including image attachments, sending and receiving a reply, and reading a long conversation.
 
 Full evidence, boundaries, and known caveats are documented in [docs/TESTING.md](docs/TESTING.md).
 
