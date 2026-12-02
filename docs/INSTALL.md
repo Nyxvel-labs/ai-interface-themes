@@ -31,7 +31,7 @@ Use a desktop browser with the **Stylus** extension. The styles target modern Ch
 | --- | --- |
 | Both a native greeting and `NYXVEL` appear | Verify legacy styles (e.g., Gemini V7 FINAL) are disabled. On Gemini, check whether the greeting still lives under `modular-zero-state assistant-messages-primary h1` or `zero-state h1`. |
 | No Stylus installer opens | Enable opening UserCSS installers from URLs in Stylus options. For a saved file on Chromium, drop it onto the Stylus manager page. |
-| A black strip appears around the ChatGPT conversation composer | Check that Nocturne is at `1.0.7` or newer and that only one Nocturne entry is enabled. Refresh the conversation. |
+| A black strip appears around the ChatGPT conversation composer | Check that Nocturne is at `1.0.8` or newer and that only one Nocturne entry is enabled. Refresh the conversation. [Footer verification](TESTING.md#nocturne-108-conversation-footer-backplates) |
 | ChatGPT mode-toggle slider or utility rail shows native gray | Confirm Nocturne is at `1.0.7` or newer. Check DevTools to see if `.bg-background-mode-toggle-track + span[aria-hidden="true"]` or `[data-composer-utility-rail]` changed in an upstream ChatGPT update. |
 | Gemini spark toggle slider is hidden behind the active button | Confirm **NYXVEL · Event Horizon for Gemini** is at `1.0.2` and verify whether the active button still carries `aria-pressed="true"` inside `chat-spark-toggle`. |
 | Gemini display font differs on macOS/Linux | Event Horizon `1.0.2` uses `"Segoe UI Light", "Segoe UI", sans-serif`. Systems without `Segoe UI Light` fall back to the system `sans-serif`. |

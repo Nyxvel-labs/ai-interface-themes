@@ -13,7 +13,7 @@ Each installable file embeds its own WebP wallpaper directly. Neither theme adds
 
 | Theme | Host | Version | Stylus installer |
 | --- | --- | --- | --- |
-| **NYXVEL · Nocturne for ChatGPT** | `chatgpt.com` | `1.0.7` | [Install Nocturne](https://raw.githubusercontent.com/Nyxvel-labs/ai-interface-themes/main/styles/chatgpt.user.css) |
+| **NYXVEL · Nocturne for ChatGPT** | `chatgpt.com` | `1.0.8` | [Install Nocturne](https://raw.githubusercontent.com/Nyxvel-labs/ai-interface-themes/main/styles/chatgpt.user.css) |
 | **NYXVEL · Event Horizon for Gemini** | `gemini.google.com` | `1.0.2` | [Install Event Horizon](https://raw.githubusercontent.com/Nyxvel-labs/ai-interface-themes/main/styles/gemini.user.css) |
 
 Install **Stylus**, open the link for your site, and choose **Install style** or **Reinstall**. Keep the update URL selected in Stylus and set the site to dark appearance. Installers on `main` retain the same URLs, names, and namespaces between versions.
@@ -28,7 +28,7 @@ If your existing entry already updates from the installer URL above, check for u
 
 - **Static checks:** Release tests cover generated installers, host scopes, local documentation links, and wallpaper integrity.
 - **Browser fixtures:** The ChatGPT fixture exercises the footer fade over the wallpaper, history scrolling, sidebar layout, and drafts with attachments. The Gemini fixture covers wallpaper paint, mode toggles, and reading layout.
-- **Live sites:** Nocturne `1.0.7` failed live acceptance because the footer strip persisted. The maintainer previously verified Event Horizon `1.0.2` in Stylus, including image attachments, sending and receiving a reply, and reading a long conversation.
+- **Live sites:** The Nocturne `1.0.8` footer backplate change awaits signed-in confirmation. The maintainer previously verified Event Horizon `1.0.2` in Stylus, including image attachments, sending and receiving a reply, and reading a long conversation.
 
 Full evidence, boundaries, and known caveats are documented in [docs/TESTING.md](docs/TESTING.md).
 

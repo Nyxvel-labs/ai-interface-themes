@@ -6,6 +6,9 @@ Each theme in **AI-Interface-Themes** manages its own semantic version independe
 
 ## Nocturne for ChatGPT (`chatgpt.com`)
 
+### 1.0.8 — 2026-12-03
+- Clear solid background colors from the conversation footer wrapper, footer, and decorative backplates. Recognize the timeline and thread composer hooks while retaining the existing fade, bottom padding, and composer layout. The newer-layout browser fixture passes. Signed-in verification is pending.
+
 ### 1.0.7 — 2026-12-03
 - Tinted the native fade on the wrapper immediately above `[data-thread-scroll-footer]` in conversations with translucent navy. Wallpaper visibility through the fade improved in the fixture. The strip persisted in signed-in ChatGPT, and its paint source is under investigation.
 

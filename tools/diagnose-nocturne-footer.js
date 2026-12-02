@@ -6,7 +6,9 @@
   const referenceY = y - 50;
 
   const footer = '[data-thread-scroll-footer]';
-  const thread = '#thread, [data-message-author-role], [data-testid^="conversation-turn-"]';
+  const timeline = '[data-app-action-timeline-scroll]';
+  const threadForm = 'form[data-composer-placement="thread"]';
+  const thread = `#thread, [data-message-author-role], [data-testid^="conversation-turn-"], ${timeline} ${footer}, ${footer} ${threadForm}`;
   const shell = '[data-app-shell-main-surface="browser"]';
   const home = '[class*="home-main-content"]';
   const homeDescendants = `[class*="home-composer-layout"], ${home}`;
@@ -33,6 +35,8 @@
   const probes = {strip: probe('strip', y), reference: probe('reference', referenceY)};
   const footerElements = [...document.querySelectorAll(footer)];
   footerElements.slice(0, 4).forEach((element, index) => {
+    const backplates = element.querySelectorAll('div.bg-surface:not(:is(form *, [data-composer-body] *))');
+    [...backplates].slice(0, 6).forEach(layer => add(layer, `footer ${index + 1}, surface descendant`));
     let depth = 0;
     for (let node = element; node; node = node.parentElement, depth++) {
       add(node, `footer ${index + 1}, ancestor depth ${depth}`);
@@ -84,8 +88,10 @@
       idHint: ['thread', 'thread-bottom', 'thread-bottom-container', 'prompt-textarea'].includes(element.id)
         ? element.id : null,
       hooks: ['data-thread-scroll-footer', 'data-composer-body', 'data-app-shell-main-surface',
-        'data-app-shell-active-page', 'data-app-shell-main-content-layout'].filter(name => element.hasAttribute(name)),
+        'data-app-shell-active-page', 'data-app-shell-main-content-layout', 'data-app-action-timeline-scroll',
+        'data-composer-placement'].filter(name => element.hasAttribute(name)),
       rect: [box.x, box.y, box.width, box.height].map(Math.round),
+      paddingBottom: getComputedStyle(element).paddingBottom,
       matchesCanvas: element.matches(canvas),
       matchesThreadCanvas: element.matches(threadCanvas),
       matchesFadeOwner: element.matches(fadeSelector),

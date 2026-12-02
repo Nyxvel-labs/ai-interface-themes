@@ -111,6 +111,7 @@ def chatgpt(page):
     # A non-active, unidentified shell keeps its host treatment.
     page.locator("#layout").evaluate("el => el.removeAttribute('data-app-shell-active-page')")
     assert not has_wallpaper(page, "main")
+    chatgpt_timeline_footer(page)
 
 
 def chatgpt_thread_footer(page):
@@ -202,6 +203,55 @@ def chatgpt_thread_footer(page):
     assert computed(page, "#editor-cell", "grid-column-start") == "auto"
     page.get_by_role("button", name="Attach a file").click()
     assert_mobile_width(page)
+
+
+def chatgpt_timeline_footer(page):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.locator("main").evaluate(
+        "el => el.replaceChildren(document.querySelector('#timeline-template').content.cloneNode(true))"
+    )
+    layout = page.locator("#layout")
+    layout.evaluate("el => el.setAttribute('data-app-shell-active-page', 'true')")
+    assert has_wallpaper(page, "main")
+    dock = page.locator("#timeline-dock")
+    box = dock.bounding_box()
+    sample = {"x": box["x"] + 24, "y": box["y"] + box["height"] - 18, "width": 12, "height": 8}
+
+    # Reproduce the live A/B on the newer layout: remove only the gradient.
+    # The shipped theme must also clear the ordinary paint in the padding area.
+    no_gradient = page.add_style_tag(content="#timeline-dock::before { background-image: none !important; }")
+    page.evaluate(r"""async () => {
+      const url = getComputedStyle(document.querySelector('main')).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];
+      const image = new Image(); image.src = url; await image.decode();
+    }""")
+    background = page.screenshot(clip=sample, animations="disabled")
+    page.locator("html").evaluate("el => el.style.setProperty('--nx-wallpaper', 'none')")
+    assert background != page.screenshot(clip=sample, animations="disabled"), "A solid footer layer still covers the wallpaper"
+    page.locator("html").evaluate("el => el.style.removeProperty('--nx-wallpaper')")
+    no_gradient.evaluate("el => el.remove()")
+
+    for selector in ("#timeline-dock", "[data-thread-scroll-footer]", "#timeline-neighbor", "#timeline-padding"):
+        expect(page.locator(selector)).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    assert computed(page, "#timeline-dock", "background-image", "::before").startswith("linear-gradient(")
+    expect(page.locator("[data-thread-scroll-footer]")).to_have_css("padding-bottom", "24px")
+    expect(page.locator("#timeline-composer-surface")).to_have_css("background-color", "rgb(14, 14, 14)")
+    expect(page.get_by_role("button", name="Send")).to_have_css("background-color", "rgb(14, 14, 14)")
+    expect(page.locator("[data-composer-body]")).to_have_css("background-color", "rgba(8, 17, 31, 0.78)")
+    page.get_by_role("button", name="Send").click()
+
+    # The new semantic hooks identify a conversation without legacy turn markers.
+    layout.evaluate("el => el.removeAttribute('data-app-shell-active-page')")
+    form = page.locator("form[data-chatgpt-composer]")
+    form.evaluate("el => el.removeAttribute('data-composer-placement')")
+    assert has_wallpaper(page, "main")
+    expect(dock).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    form.evaluate("el => el.setAttribute('data-composer-placement', 'thread')")
+    page.locator("[data-app-action-timeline-scroll]").evaluate("el => el.removeAttribute('data-app-action-timeline-scroll')")
+    assert has_wallpaper(page, "main")
+    expect(dock).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    form.evaluate("el => el.removeAttribute('data-composer-placement')")
+    assert not has_wallpaper(page, "main")
+    expect(dock).to_have_css("background-color", "rgb(14, 14, 14)")
 
 
 def gemini(page):

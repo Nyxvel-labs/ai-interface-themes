@@ -1,5 +1,12 @@
 # Verification and release audit record
 
+## Nocturne 1.0.8 conversation footer backplates
+
+- The reporter saw the black strip as soon as a new chat became a conversation. Disabling the footer wrapper's native `::before` gradient left the strip visible, and the wrapper's `::after` had no matching background declaration in DevTools.
+- Public DOM evidence shows a positioned, bottom-padded `[data-thread-scroll-footer]` and a thread composer form. A separate theme adapter identifies an ordinary solid surface inside the newer timeline footer. These references informed the candidate fix. [DOM example](https://github.com/TimMacy/ReadAloudSpeedster/issues/4) · [Separate footer surface](https://greasyfork.org/sk/scripts/570496-ai-ux-customizer/code)
+- The timeline fixture exercises an opaque wrapper, the footer itself, a neighboring backdrop, and a bottom padding layer. With `::before` disabled, changing the wallpaper still leaves the old bundle's footer pixels unchanged. The new bundle exposes the wallpaper, keeps the fade and padding, and leaves the composer and send button painted. It also verifies the timeline and thread form selector paths independently of legacy turn markers.
+- **One signed-in acceptance check remains.** Install the PR's Nocturne 1.0.8 build with one active Nocturne entry. Open the same affected conversation and check whether the strip is gone and the input remains usable. If the strip persists, the [read-only collector](../tools/diagnose-nocturne-footer.js) can capture the footer, its padding, and neighboring surface candidates in one Console run. Run `copy($_)` to copy its JSON.
+
 ## Nocturne 1.0.7 and installer cleanup
 
 | Scope | Verification |

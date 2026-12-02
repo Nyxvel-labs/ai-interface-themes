@@ -37,6 +37,13 @@
   }
   [data-thread-scroll-footer] { width: min(100%, 38rem); padding: .75rem; margin: auto; }
   [data-thread-scroll-footer] [contenteditable] { max-block-size: 7.5rem; overflow: auto; }
+  [data-app-action-timeline-scroll] { position: relative; min-height: 100vh; }
+  #timeline-dock { position: absolute; inset: auto 0 0; --color-surface: rgb(14 14 14); background-color: var(--color-surface); }
+  #timeline-dock::before { content: ""; position: absolute; inset: -1rem 0 0; background-image: linear-gradient(transparent, var(--color-surface)); pointer-events: none; }
+  #timeline-dock > [data-thread-scroll-footer] { position: relative; width: 100%; padding-bottom: 24px; background-color: var(--color-surface); }
+  #timeline-dock .bg-surface, #timeline-neighbor { background-color: var(--color-surface); }
+  #timeline-neighbor, #timeline-padding { position: absolute; inset: auto 0 0; height: 24px; pointer-events: none; }
+  #timeline-dock form { position: relative; width: min(100%, 38rem); margin: auto; }
   @media(max-width:700px) { aside { display: none; } }
 </style>
 <body>
@@ -88,6 +95,26 @@
       <div data-thread-scroll-footer></div>
     </div>
   </section>
+</template>
+<template id="timeline-template">
+  <div data-app-action-timeline-scroll>
+    <article data-turn="assistant">A reply in the timeline layout.</article>
+    <div id="timeline-dock">
+      <div id="timeline-neighbor" class="background-example" aria-hidden="true"></div>
+      <div data-thread-scroll-footer="true">
+        <div id="timeline-padding" class="bg-surface" aria-hidden="true"></div>
+        <div data-pip-obstacle="thread-footer">
+          <form data-composer-placement="thread" data-chatgpt-composer>
+            <div id="timeline-composer-surface" class="bg-surface"></div>
+            <div data-composer-body>
+              <div id="prompt-textarea" contenteditable="true" role="textbox" aria-label="Prompt"></div>
+              <button type="button" class="bg-surface">Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 </body>
 </html>

@@ -99,7 +99,11 @@ main[data-app-shell-main-surface="browser"] {
    A persistent #thread can also exist on home, where the home paint takes priority. */
 :is(
   [data-app-shell-active-page="true"] main[data-app-shell-main-surface="browser"],
-  [data-app-shell-main-surface="browser"]:has(#thread, [data-message-author-role], [data-testid^="conversation-turn-"])
+  [data-app-shell-main-surface="browser"]:has(
+    #thread, [data-message-author-role], [data-testid^="conversation-turn-"],
+    [data-app-action-timeline-scroll] [data-thread-scroll-footer],
+    [data-thread-scroll-footer] form[data-composer-placement="thread"]
+  )
 ):not([class*="home-main-content"]):not(:has([class*="home-composer-layout"], [class*="home-main-content"])) {
   background:
     linear-gradient(90deg, rgb(5 14 27 / 28%), rgb(5 14 27 / 87%) 31% 69%, rgb(5 14 27 / 28%)),
@@ -135,9 +139,27 @@ main[data-app-shell-main-surface="browser"] {
     background: transparent !important;
   }
 
+  /* The timeline footer can paint a solid color independently of its fade.
+     Clear the wrapper, footer and decorative backplates outside the composer. */
+  & :is(
+    [data-app-action-timeline-scroll] :has(> [data-thread-scroll-footer]),
+    :has(> [data-thread-scroll-footer] form[data-composer-placement="thread"])
+  ) {
+    &,
+    & > [data-thread-scroll-footer],
+    & > div:empty:is(.bg-surface, [class^="background-"], [class*=" background-"]):not([role], [tabindex]),
+    & > [data-thread-scroll-footer] div.bg-surface:empty:not(:is(form *, [data-composer-body] *, [role], [tabindex])) {
+      background-color: transparent !important;
+    }
+  }
+
   /* Tint only the native scroll-footer fade so it still separates the composer
      from the reading area while allowing the wallpaper to show through. */
-  &:has(#thread, [data-message-author-role], [data-testid^="conversation-turn-"])
+  &:has(
+    #thread, [data-message-author-role], [data-testid^="conversation-turn-"],
+    [data-app-action-timeline-scroll] [data-thread-scroll-footer],
+    [data-thread-scroll-footer] form[data-composer-placement="thread"]
+  )
     :has(> [data-thread-scroll-footer])::before {
     --color-surface: color-mix(in srgb, var(--nx-night) 55%, transparent) !important;
   }
