@@ -134,6 +134,13 @@ main[data-app-shell-main-surface="browser"] {
     )::after {
     background: transparent !important;
   }
+
+  /* Tint only the native scroll-footer fade so it still separates the composer
+     from the reading area while allowing the wallpaper to show through. */
+  &:has(#thread, [data-message-author-role], [data-testid^="conversation-turn-"])
+    :has(> [data-thread-scroll-footer])::before {
+    --color-surface: color-mix(in srgb, var(--nx-night) 55%, transparent) !important;
+  }
 }
 
 @media (max-width: 700px), (max-height: 480px) {

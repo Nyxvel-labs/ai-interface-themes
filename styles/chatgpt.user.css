@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         NYXVEL · Nocturne for ChatGPT
 @namespace    urn:nyxvel:ai-interface-themes
-@version      1.0.6
+@version      1.0.7
 @description  A snow-lit night sky, a quiet reading column and a frosted composer.
 @author       NYXVEL
 ==/UserStyle== */
@@ -216,6 +216,13 @@ SOFTWARE.
           [class*="content-fade"]:has([data-composer-body], #prompt-textarea)
         )::after {
         background: transparent !important;
+      }
+
+      /* Tint only the native scroll-footer fade so it still separates the composer
+         from the reading area while allowing the wallpaper to show through. */
+      &:has(#thread, [data-message-author-role], [data-testid^="conversation-turn-"])
+        :has(> [data-thread-scroll-footer])::before {
+        --color-surface: color-mix(in srgb, var(--nx-night) 55%, transparent) !important;
       }
     }
 

@@ -90,6 +90,8 @@ class ReleaseTests(unittest.TestCase):
     def test_independent_theme_versions_and_metadata(self):
         self.assertNotIn("version", CONFIG["project"], "Versions must be managed independently per theme")
         self.assertEqual(set(CONFIG["themes"]), set(HOSTS))
+        packages = {p.relative_to(ROOT).as_posix() for p in (ROOT / "styles").rglob("*.css")}
+        self.assertEqual(packages, {f"styles/{slug}.user.css" for slug in HOSTS})
         names = set()
         for slug, host in HOSTS.items():
             with self.subTest(slug=slug):
@@ -123,13 +125,14 @@ class ReleaseTests(unittest.TestCase):
                 remainder = IMAGE.sub("", remainder)
                 self.assertNotRegex(remainder, r"(?i)@import\b|\burl\s*\(|https?://|@font-face")
 
-    def test_original_artwork_matches_extracted_payloads(self):
-        originals = {
+    def test_shipped_wallpapers_match_recorded_hashes(self):
+        wallpapers = {
             "assets/nocturne.webp": "52918b07881a792154db7a2b46561130092ce7f69a51ad45708acf20672cd83c",
             "assets/event-horizon.webp": "f69295343a481ee5883eeed980d208fc2f6e11b9c3fe94bf3e838110458abf49",
-            "assets/originals/event-horizon.webp": "610151c7e95910aa1cc37cc4dfc454b2dc83b663fa8ac5d61d31f8dc17353969",
         }
-        for path, digest in originals.items():
+        shipped = {p.relative_to(ROOT).as_posix() for p in (ROOT / "assets").rglob("*.webp")}
+        self.assertEqual(shipped, set(wallpapers))
+        for path, digest in wallpapers.items():
             with self.subTest(path=path):
                 self.assertEqual(hashlib.sha256((ROOT / path).read_bytes()).hexdigest(), digest)
 

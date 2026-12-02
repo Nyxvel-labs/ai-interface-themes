@@ -1,5 +1,18 @@
 # Verification and release audit record
 
+## Nocturne 1.0.7 and installer cleanup
+
+| Scope | Verification |
+| --- | --- |
+| Static release checks | Rebuilt both installers and passed `tools/build.py --check` and all 15 release tests. The Gemini installer and both shipped wallpapers match the preceding commit byte for byte. Both canonical GitHub Raw URLs respond successfully. |
+| Chromium browser fixtures | With the fixture's original `rgb(14, 14, 14)` stop restored, wallpaper changes have no effect on pixels at the bottom of the fade. Disabling only the native gradient reveals the wallpaper. The 1.0.7 fade keeps the gradient and shows the wallpaper. The fixtures also exercise home branding, history scrolling, editor growth and internal scrolling, attachment markup with a long draft, Chat/Work composer rules, utility rail, sidebar layout, and widths of 320, 390, 820 and 1440px. |
+| Stylus compatibility checks | The Stylus 2.4.19 worker parses both shipped UserCSS files with their original names, namespaces, and host scopes. The installer source uses the origin URL to offer updates and matches existing UserCSS by name and namespace. The full extension install, update, and migration flows remain pending. |
+| Live-site acceptance | Signed-in ChatGPT and Gemini were unavailable in the test environment. On ChatGPT, open home and an existing thread, confirm the wallpaper is visible around the composer, and scroll the oldest and newest messages. Repeat with a long draft and an image in Chat and Work, with the sidebar open and closed at narrow and desktop widths. In Stylus, verify that reinstalling a matching old entry from the canonical URL offers replacement and that earlier entries with different identities can be disabled separately. |
+
+The current tree carries the two runtime wallpapers. The historical checks below include the lossless Gemini original, which remains available from the initial commit. [Artwork and provenance](../assets/README.md)
+
+## Historical integration audit
+
 Historical record for the **integration release** (**Nocturne `1.0.5`** / **Event Horizon `1.0.2`**), 2 December 2026. This document strictly separates executed automated checks, partial real-browser/DevTools observations, and unverified items. No unexecuted check is marked as passed.
 
 ## 1. Automated build and static verification (executed locally)

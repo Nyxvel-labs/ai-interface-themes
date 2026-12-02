@@ -5,7 +5,7 @@ shared = ["src/shared/foundation.css"]
 
 [themes.chatgpt]
 name = "NYXVEL · Nocturne for ChatGPT"
-version = "1.0.6"
+version = "1.0.7"
 description = "A snow-lit night sky, a quiet reading column and a frosted composer."
 host = "chatgpt.com"
 wallpaper = "assets/nocturne.webp"
