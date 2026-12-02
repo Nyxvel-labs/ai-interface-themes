@@ -1,5 +1,32 @@
 # Verification and release audit record
 
+## Nocturne 1.0.8 conversation footer backplates
+
+- The reporter saw the black strip as soon as a new chat became a conversation. Disabling the footer wrapper's native `::before` gradient left the strip visible, and the wrapper's `::after` had no matching background declaration in DevTools.
+- Public DOM evidence shows a positioned, bottom-padded `[data-thread-scroll-footer]` and a thread composer form. A separate theme adapter identifies an ordinary solid surface inside the newer timeline footer. These references informed the candidate fix. [DOM example](https://github.com/TimMacy/ReadAloudSpeedster/issues/4) · [Separate footer surface](https://greasyfork.org/sk/scripts/570496-ai-ux-customizer/code)
+- The timeline fixture exercises an opaque wrapper, the footer itself, a neighboring backdrop, and a bottom padding layer. With `::before` disabled, changing the wallpaper still leaves the old bundle's footer pixels unchanged. The new bundle exposes the wallpaper, keeps the fade and padding, and leaves the composer and send button painted. It also verifies the timeline and thread form selector paths independently of legacy turn markers.
+- **One signed-in acceptance check remains.** Install the PR's Nocturne 1.0.8 build with one active Nocturne entry. Open the same affected conversation and check whether the strip is gone and the input remains usable. If the strip persists, the [read-only collector](../tools/diagnose-nocturne-footer.js) can capture the footer, its padding, and neighboring surface candidates in one Console run. Run `copy($_)` to copy its JSON.
+
+## Nocturne 1.0.7 and installer cleanup
+
+| Scope | Verification |
+| --- | --- |
+| Static release checks | Rebuilt both installers and passed `tools/build.py --check` and all 15 release tests. The Gemini installer and both shipped wallpapers match the preceding commit byte for byte. Both canonical GitHub Raw URLs respond successfully. |
+| Chromium browser fixtures | With the fixture's original `rgb(14, 14, 14)` stop restored, wallpaper changes have no effect on pixels at the bottom of the fade. Disabling only the native gradient reveals the wallpaper. The 1.0.7 fade keeps the gradient and shows the wallpaper. The fixtures also exercise home branding, history scrolling, editor growth and internal scrolling, attachment markup with a long draft, Chat/Work composer rules, utility rail, sidebar layout, and widths of 320, 390, 820 and 1440px. |
+| Stylus compatibility checks | The Stylus 2.4.19 worker parses both shipped UserCSS files with their original names, namespaces, and host scopes. The installer source uses the origin URL to offer updates and matches existing UserCSS by name and namespace. The full extension install, update, and migration flows remain pending. |
+| Live-site acceptance | **Nocturne 1.0.7 failed live acceptance.** The reporter verified 1.0.7 as the only enabled ChatGPT style and the black strip persisted after reload. The fixture only verifies the assumed footer structure and its gradient. Signed-in DOM and cascade evidence is required to identify the actual paint source. Gemini and full Stylus migration remain unverified for this change. |
+
+### Diagnose the footer on the affected ChatGPT page
+
+1. With the strip visible, use an undocked DevTools window to preserve the layout. Paste the contents of [the read-only footer diagnostic](../tools/diagnose-nocturne-footer.js) into the Console and run them. The default probe is a quarter of the way across and 10 CSS pixels from the bottom. If needed, change `x` and `y` so the point is inside the black strip and beside the composer. Set `referenceY` over the wallpaper just above it.
+2. Immediately run `copy($_)` in the DevTools Console to copy the resulting JSON. It contains viewport geometry, selector matches, and computed styles for the footer, its neighbors, and elements near the probe points. It does not read conversation content, URLs, or account data. A hit-test stack can miss layers with `pointer-events: none`, so also check the sampled `before` and `after` styles.
+3. In **Elements**, search for `[data-thread-scroll-footer]` and select the visible footer's direct parent. Expand its `::before`. In **Styles**, filter for `--color-surface` and note whether the Nocturne declaration appears, is crossed out, or wins. In **Computed**, expand `background-image` and `background-color` to find the source of the winning declarations. Report those declarations and their file and line numbers. If the selector matched but the winning gradient resolves to black, record the actual value and rule before touching the CSS.
+4. For a temporary A/B check, uncheck the winning gradient declaration on that `::before` in **Styles**, note whether the strip disappears, partly changes, or stays the same, then recheck it. If the candidate also has an opaque `background-color`, test that independently. Repeat for any background on the parent's `::after`, the parent itself, or a nearby full-width element with a painted surface. If single toggles only partly change the strip, temporarily disable the implicated layers together once and record the result. Restore the declarations or reload. Leave positioning, visibility, and input controls untouched.
+
+The current tree carries the two runtime wallpapers. The historical checks below include the lossless Gemini original, which remains available from the initial commit. [Artwork and provenance](../assets/README.md)
+
+## Historical integration audit
+
 Historical record for the **integration release** (**Nocturne `1.0.5`** / **Event Horizon `1.0.2`**), 2 December 2026. This document strictly separates executed automated checks, partial real-browser/DevTools observations, and unverified items. No unexecuted check is marked as passed.
 
 ## 1. Automated build and static verification (executed locally)

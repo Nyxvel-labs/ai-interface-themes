@@ -6,6 +6,12 @@ Each theme in **AI-Interface-Themes** manages its own semantic version independe
 
 ## Nocturne for ChatGPT (`chatgpt.com`)
 
+### 1.0.8 — 2026-12-03
+- Clear solid background colors from the conversation footer wrapper, footer, and decorative backplates. Recognize the timeline and thread composer hooks while retaining the existing fade, bottom padding, and composer layout. The newer-layout browser fixture passes. Signed-in verification is pending.
+
+### 1.0.7 — 2026-12-03
+- Tinted the native fade on the wrapper immediately above `[data-thread-scroll-footer]` in conversations with translucent navy. Wallpaper visibility through the fade improved in the fixture. The strip persisted in signed-in ChatGPT, and its paint source is under investigation.
+
 ### 1.0.6 — 2026-12-02
 - Excluded the utility rail from transparent composer resets to preserve its navy fill.
 - Corrected the Work editor fixture line-height expectation (26px); updated verification and artwork provenance records.
@@ -54,6 +60,10 @@ Each theme in **AI-Interface-Themes** manages its own semantic version independe
 - Initial modular UserCSS release for `https://gemini.google.com/`.
 
 ---
+
+## Installer and artwork cleanup — 2026-12-03
+- Documented one stable GitHub installer URL per theme and how to migrate or remove older Stylus entries. Theme names and namespaces remain stable.
+- Removed the unused lossless Gemini original from the current tree and pinned its provenance to Git history. Both shipped wallpapers and the Event Horizon `1.0.2` installer are byte-identical to the preceding revision.
 
 ## Project & Tooling Integration — 2026-12-02
 - Moved version configuration from `[project]` to per-theme `version` keys under `[themes.chatgpt]` (`1.0.5`) and `[themes.gemini]` (`1.0.2`) in `themes.toml`.

@@ -2,36 +2,33 @@
 
 Two independent Stylus themes by **NYXVEL** with separate versioning, visual palettes, and display typography. **Nocturne** frames ChatGPT with a snow ridge, the Milky Way, serif display type, and an obsidian-navy frosted composer. **Event Horizon** places Gemini inside a blue-violet nebula with `"Segoe UI Light"` display type, a translucent glass composer, and violet reading accents.
 
-| Nocturne · ChatGPT (`v1.0.6`) | Event Horizon · Gemini (`v1.0.2`) |
+| Nocturne · ChatGPT | Event Horizon · Gemini |
 | --- | --- |
 | ![Milky Way above the snow ridge](assets/nocturne.webp) | ![Blue-violet nebula above a planetary horizon](assets/event-horizon.webp) |
 | **Into the Unknown** · Serif wordmark (`Bodoni MT` / `Didot` / `Times New Roman`), obsidian-navy frosted composer, compact Work grid, mode-toggle styling, and a cool-blue tint for the native usage ring. | **Beyond the Known** · Light sans display type (`Segoe UI Light` / `Segoe UI`), viewport-anchored nebula sky, translucent `0.45` glass composer, blue-violet spark toggle slider, and a typeset reading surface with violet accents. |
-| [styles/chatgpt.user.css](styles/chatgpt.user.css) · `chatgpt.com` | [styles/gemini.user.css](styles/gemini.user.css) · `gemini.google.com` |
 
 Each installable file embeds its own WebP wallpaper directly. Neither theme adds page scripts, external fonts, remote images, or network requests.
 
-## Current versions
-
-| Theme | Host | Version | Canonical installer | Standalone versioned artifact |
-| --- | --- | --- | --- | --- |
-| **NYXVEL · Nocturne for ChatGPT** | `https://chatgpt.com/` | `1.0.6` | [styles/chatgpt.user.css](styles/chatgpt.user.css) | `chatgpt-v1.0.6.user.css` |
-| **NYXVEL · Event Horizon for Gemini** | `https://gemini.google.com/` | `1.0.2` | [styles/gemini.user.css](styles/gemini.user.css) | `gemini-v1.0.2.user.css` |
-
-Versions are managed independently per theme in [themes.toml](themes.toml). See [CHANGELOG.md](CHANGELOG.md) for the complete version history.
-
 ## Install
 
-Install either file from `styles/` (or the corresponding versioned release file) with the **Stylus** browser extension. On Chromium browsers, drag the `.user.css` file onto the open Stylus manager page. On Firefox, open the file in a new tab. Confirm the style name and choose **Install style**. Set ChatGPT and Gemini to dark appearance and disable earlier NYXVEL styles (including legacy V7 FINAL) for the same host.
+| Theme | Host | Version | Stylus installer |
+| --- | --- | --- | --- |
+| **NYXVEL · Nocturne for ChatGPT** | `chatgpt.com` | `1.0.8` | [Install Nocturne](https://raw.githubusercontent.com/Nyxvel-labs/ai-interface-themes/main/styles/chatgpt.user.css) |
+| **NYXVEL · Event Horizon for Gemini** | `gemini.google.com` | `1.0.2` | [Install Event Horizon](https://raw.githubusercontent.com/Nyxvel-labs/ai-interface-themes/main/styles/gemini.user.css) |
 
-[Installation, updates and rollback](docs/INSTALL.md) · [Version changelog](CHANGELOG.md) · [Stylus installation reference](https://github.com/openstyles/stylus/wiki/Writing-UserCSS#installation)
+Install **Stylus**, open the link for your site, and choose **Install style** or **Reinstall**. Keep the update URL selected in Stylus and set the site to dark appearance. Installers on `main` retain the same URLs, names, and namespaces between versions.
+
+### Migrate older Stylus entries
+
+If your existing entry already updates from the installer URL above, check for updates in Stylus. For an entry installed from a local file or a versioned URL, open the link above and choose **Reinstall** when Stylus recognizes it. In the Stylus manager, disable earlier or manually pasted copies for that site, including legacy V7 FINAL. Refresh the site with one enabled NYXVEL theme for that host, then remove the disabled copies if you no longer need them.
+
+[Installation, updates and rollback](docs/INSTALL.md) · [Version changelog](CHANGELOG.md)
 
 ## Verification status
 
-- **Automated build & static tests:** Passed locally (`tools/build.py --check`, `unittest` release invariants, CSS syntax parsing, WebP decode/SHA-256 checks, and asset integrity checks).
-- **Real browser & DevTools checks:**
-  - *Nocturne for ChatGPT:* The maintainer verified the standalone `v1.0.5` home layout and mode toggle in Stylus. `v1.0.6` adds a utility-rail cascade fix; live-site regression of this new build is pending.
-  - *Event Horizon for Gemini:* The maintainer verified standalone `v1.0.2` in Stylus: home typography, greeting, mode toggle, long editor text, image attachment, sending and receiving a reply, and reading a long conversation. Deep Research and menus remain unverified.
-- **Playwright fixture suite:** Chromium synthetic fixtures passed locally; Firefox and live-site cross-browser verification remain pending.
+- **Static checks:** Release tests cover generated installers, host scopes, local documentation links, and wallpaper integrity.
+- **Browser fixtures:** The ChatGPT fixture exercises the footer fade over the wallpaper, history scrolling, sidebar layout, and drafts with attachments. The Gemini fixture covers wallpaper paint, mode toggles, and reading layout.
+- **Live sites:** The Nocturne `1.0.8` footer backplate change awaits signed-in confirmation. The maintainer previously verified Event Horizon `1.0.2` in Stylus, including image attachments, sending and receiving a reply, and reading a long conversation.
 
 Full evidence, boundaries, and known caveats are documented in [docs/TESTING.md](docs/TESTING.md).
 
@@ -40,7 +37,7 @@ Full evidence, boundaries, and known caveats are documented in [docs/TESTING.md]
 | Surface | Behavior |
 | --- | --- |
 | Home | Each site keeps its own wallpaper, display typography, subtitle, and corner signature. Native home greetings are visually hidden without removing layout flow or blocking controls. Corner signatures hide on narrow or very short viewports. |
-| ChatGPT composer & Work | Obsidian-navy frosted glass composer (`prefers-reduced-transparency` fallback included), transparent utility bar, styled `[data-composer-utility-rail]`, cleared neutral gray-black thread-bottom backplates, compact 3-cell stacked grid for simple single-block input, and `26px` Work minimum block height. |
+| ChatGPT composer & Work | Obsidian-navy frosted glass composer (`prefers-reduced-transparency` fallback included), transparent utility bar, styled `[data-composer-utility-rail]`, translucent navy conversation footer fade, compact 3-cell stacked grid for simple single-block input, and `26px` Work minimum block height. |
 | ChatGPT navigation & usage | Midnight sidebar, `#081322` shell base surface, styled mode-toggle track (`#122139`) and sibling active slider (`#263B56`), and cool-blue styling on the identifiable native usage meter without altering quota data. |
 | Gemini composer & toggle | Translucent `rgba(11, 22, 43, 0.45)` glass container with ice/violet edge glow, transparent `input-area-v2`, and blue-violet `chat-spark-toggle` slider (`rgba(75, 100, 180, 0.65)`) revealed dynamically across `[aria-pressed="true"]` switches. |
 | Gemini reading | Replies and supported reports use `1.0625rem` (`17px` at `16px` root), `1.85` line height, distinct heading colors, code/quote/table styling, citation chips, and a `920px` desktop reading column. |
@@ -57,7 +54,7 @@ python tools/build.py --check
 python -m unittest discover -s tests -v
 ```
 
-To also export standalone versioned installers (`chatgpt-v1.0.6.user.css`, `gemini-v1.0.2.user.css`) into a release folder:
+To export versioned snapshots for offline use or rollback:
 
 ```sh
 python tools/build.py --release-dir dist
@@ -71,7 +68,7 @@ The builder renders, validates destinations, and stages every output before repl
 | [src/shared](src/shared) | Shared dark palette tokens, base typography tokens, selection/scrollbar styles, and reduced-motion rule |
 | [src/chatgpt](src/chatgpt) | ChatGPT-specific obsidian-navy glass tokens, canvas, composer, Work grid, mode toggle, and usage meter |
 | [src/gemini](src/gemini) | Gemini-specific `"Segoe UI Light"` override, nebula canvas, translucent composer, spark toggle, reading hierarchy, and cleanup |
-| [assets](assets) | Runtime WebP artwork, preserved lossless Gemini original, SHA-256 hashes, and rights status |
+| [assets](assets) | Runtime WebP artwork, SHA-256 hashes, and provenance |
 | [styles](styles) | Committed, self-contained canonical UserCSS packages |
 | [tests](tests) | Release invariant unit tests, minimal DOM fixtures, and optional Playwright browser smoke suite |
 | [CHANGELOG.md](CHANGELOG.md) | Independent version history for Nocturne and Event Horizon |

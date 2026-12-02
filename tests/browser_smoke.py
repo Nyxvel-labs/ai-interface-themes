@@ -94,17 +94,164 @@ def chatgpt(page):
     expect(page.get_by_role("button", name="Attach a file")).to_be_visible()
 
     page.locator("main").evaluate(
-        "el => el.replaceChildren(document.querySelector('#thread-template').content.cloneNode(true))"
+        """el => {
+          const thread = document.querySelector('#thread-template').content.cloneNode(true);
+          thread.querySelector('[data-thread-scroll-footer]').append(el.querySelector('[data-composer-body]'));
+          el.replaceChildren(thread);
+        }"""
     )
     assert has_wallpaper(page, "main")
     assert page.locator("main").evaluate("el => getComputedStyle(el).backgroundImage.startsWith('linear-gradient')")
     assert "NYXVEL" not in computed(page, "#thread h1", "content", "::before")
     assert computed(page, "#ordinary-path", "stroke") != "rgb(139, 202, 255)"
-    page.locator("main").evaluate("el => el.replaceChildren()")
-    assert has_wallpaper(page, "main"), "The active-page fallback should survive an empty shell"
+    chatgpt_thread_footer(page)
+    page.locator("main").evaluate("el => el.replaceChildren(el.querySelector('#footer-backdrop'))")
+    assert has_wallpaper(page, "main"), "The active-page fallback should survive while the thread is absent"
+    assert "rgb(14, 14, 14)" in computed(page, "#footer-backdrop", "background-image", "::before")
     # A non-active, unidentified shell keeps its host treatment.
     page.locator("#layout").evaluate("el => el.removeAttribute('data-app-shell-active-page')")
     assert not has_wallpaper(page, "main")
+    chatgpt_timeline_footer(page)
+
+
+def chatgpt_thread_footer(page):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    footer = "#footer-backdrop"
+    composer = "[data-composer-body]"
+    editor = page.locator("#prompt-textarea")
+    editor.fill("Short draft")
+    editor.blur()
+
+    # Re-enable the host stop as an A/B control. At the foot of the fade, a
+    # wallpaper change must be invisible until the opaque gradient is removed.
+    box = page.locator(footer).bounding_box()
+    sample = {"x": box["x"] + 24, "y": box["y"] + box["height"] - 20, "width": 16, "height": 10}
+
+    def patch():
+        return page.screenshot(clip=sample, animations="disabled", caret="hide")
+
+    def wallpaper(visible):
+        page.locator("html").evaluate(
+            "(el, on) => on ? el.style.removeProperty('--nx-wallpaper') : el.style.setProperty('--nx-wallpaper','none')",
+            visible,
+        )
+
+    page.evaluate(r"""async () => {
+      const url = getComputedStyle(document.querySelector('main')).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];
+      const image = new Image(); image.src = url; await image.decode();
+    }""")
+    native_stop = page.add_style_tag(content=(
+        f"@layer fixture-controls {{ {footer}::before {{ --color-surface: inherit !important; }} }}"
+    ))
+    assert "rgb(14, 14, 14)" in computed(page, footer, "background-image", "::before")
+    opaque = patch()
+    wallpaper(False)
+    assert opaque == patch(), "The native stop should hide the wallpaper at the foot of the fade"
+    wallpaper(True)
+    no_gradient = page.add_style_tag(content=f"{footer}::before {{ background-image: none !important; }}")
+    assert opaque != patch(), "Disabling only the native gradient should reveal the wallpaper"
+    no_gradient.evaluate("el => el.remove()")
+    native_stop.evaluate("el => el.remove()")
+
+    assert computed(page, footer, "--color-surface").strip() == "rgb(14 14 14)"
+    assert "color-mix(in srgb, #081322 55%, transparent)" in computed(page, footer, "--color-surface", "::before")
+    assert computed(page, footer, "background-image", "::before").startswith("linear-gradient(")
+    assert computed(page, footer, "pointer-events", "::before") == "none"
+    assert computed(page, "#thread", "background-color") == "rgba(0, 0, 0, 0)"
+    themed_fade = patch()
+    assert opaque != themed_fade
+    wallpaper(False)
+    assert themed_fade != patch(), "The themed fade should let the wallpaper reach the foot of the thread"
+    wallpaper(True)
+
+    expect(page.locator(composer)).to_have_count(1)
+    expect(page.locator(composer)).to_have_css("background-color", "rgba(8, 17, 31, 0.78)")
+    expect(page.locator("[data-composer-utility-rail]")).to_have_css("background-color", "rgba(8, 17, 31, 0.78)")
+    expect(page.locator("aside")).to_be_visible()
+    page.locator("#layout").evaluate("el => el.setAttribute('data-sidebar-collapsed', '')")
+    expect(page.locator("aside")).to_be_hidden()
+    assert page.locator(footer).bounding_box()["width"] > box["width"]
+    page.locator("#layout").evaluate("el => el.removeAttribute('data-sidebar-collapsed')")
+    expect(page.locator("aside")).to_be_visible()
+
+    history = page.locator("#history")
+    history.locator("article").evaluate("el => el.insertAdjacentHTML('beforeend', '<p>Earlier message</p>'.repeat(30))")
+    height = editor.bounding_box()["height"]
+    for width in (1440, 820, 390, 320):
+        page.set_viewport_size({"width": width, "height": 720})
+        editor.fill("First line")
+        for _ in range(12):
+            editor.press("End")
+            editor.press("Enter")
+            page.keyboard.insert_text("A line in a long draft")
+        assert editor.bounding_box()["height"] > height
+        assert editor.evaluate("el => el.scrollHeight > el.clientHeight")
+        editor.evaluate("el => { el.scrollTop = el.scrollHeight; }")
+        assert editor.evaluate("el => el.scrollTop > 0")
+        history.evaluate("el => { el.scrollTop = el.scrollHeight; }")
+        assert history.evaluate("el => el.scrollTop > 0")
+        assert history.bounding_box()["y"] + history.bounding_box()["height"] <= page.locator(footer).bounding_box()["y"]
+        assert_mobile_width(page)
+
+    # Simulate the host inserting an image attachment alongside the draft.
+    page.locator("[data-composer-rows]").evaluate("""el => el.insertAdjacentHTML('afterbegin',
+      '<figure data-composer-attachments><img width="36" height="36" alt="Attached image" '
+      + 'src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 36 36%27%3E'
+      + '%3Crect width=%2736%27 height=%2736%27 fill=%27navy%27/%3E%3C/svg%3E"></figure>')""")
+    expect(page.get_by_role("img", name="Attached image")).to_be_visible()
+    expect(editor).to_contain_text("A line in a long draft")
+    assert computed(page, "#editor-cell", "grid-column-start") == "auto"
+    page.get_by_role("button", name="Attach a file").click()
+    assert_mobile_width(page)
+
+
+def chatgpt_timeline_footer(page):
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.locator("main").evaluate(
+        "el => el.replaceChildren(document.querySelector('#timeline-template').content.cloneNode(true))"
+    )
+    layout = page.locator("#layout")
+    layout.evaluate("el => el.setAttribute('data-app-shell-active-page', 'true')")
+    assert has_wallpaper(page, "main")
+    dock = page.locator("#timeline-dock")
+    box = dock.bounding_box()
+    sample = {"x": box["x"] + 24, "y": box["y"] + box["height"] - 18, "width": 12, "height": 8}
+
+    # Reproduce the live A/B on the newer layout: remove only the gradient.
+    # The shipped theme must also clear the ordinary paint in the padding area.
+    no_gradient = page.add_style_tag(content="#timeline-dock::before { background-image: none !important; }")
+    page.evaluate(r"""async () => {
+      const url = getComputedStyle(document.querySelector('main')).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];
+      const image = new Image(); image.src = url; await image.decode();
+    }""")
+    background = page.screenshot(clip=sample, animations="disabled")
+    page.locator("html").evaluate("el => el.style.setProperty('--nx-wallpaper', 'none')")
+    assert background != page.screenshot(clip=sample, animations="disabled"), "A solid footer layer still covers the wallpaper"
+    page.locator("html").evaluate("el => el.style.removeProperty('--nx-wallpaper')")
+    no_gradient.evaluate("el => el.remove()")
+
+    for selector in ("#timeline-dock", "[data-thread-scroll-footer]", "#timeline-neighbor", "#timeline-padding"):
+        expect(page.locator(selector)).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    assert computed(page, "#timeline-dock", "background-image", "::before").startswith("linear-gradient(")
+    expect(page.locator("[data-thread-scroll-footer]")).to_have_css("padding-bottom", "24px")
+    expect(page.locator("#timeline-composer-surface")).to_have_css("background-color", "rgb(14, 14, 14)")
+    expect(page.get_by_role("button", name="Send")).to_have_css("background-color", "rgb(14, 14, 14)")
+    expect(page.locator("[data-composer-body]")).to_have_css("background-color", "rgba(8, 17, 31, 0.78)")
+    page.get_by_role("button", name="Send").click()
+
+    # The new semantic hooks identify a conversation without legacy turn markers.
+    layout.evaluate("el => el.removeAttribute('data-app-shell-active-page')")
+    form = page.locator("form[data-chatgpt-composer]")
+    form.evaluate("el => el.removeAttribute('data-composer-placement')")
+    assert has_wallpaper(page, "main")
+    expect(dock).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    form.evaluate("el => el.setAttribute('data-composer-placement', 'thread')")
+    page.locator("[data-app-action-timeline-scroll]").evaluate("el => el.removeAttribute('data-app-action-timeline-scroll')")
+    assert has_wallpaper(page, "main")
+    expect(dock).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    form.evaluate("el => el.removeAttribute('data-composer-placement')")
+    assert not has_wallpaper(page, "main")
+    expect(dock).to_have_css("background-color", "rgb(14, 14, 14)")
 
 
 def gemini(page):

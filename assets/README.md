@@ -5,8 +5,9 @@ The two wallpapers came directly from the data URLs in the supplied CSS files. B
 | File | Dimensions | Bytes | Role |
 | --- | ---: | ---: | --- |
 | [nocturne.webp](nocturne.webp) | 3840 × 2161 | 954,212 | Original ChatGPT snow ridge and Milky Way. The ChatGPT installer embeds these exact bytes. |
-| [originals/event-horizon.webp](originals/event-horizon.webp) | 3840 × 2160 | 6,340,626 | Original lossless Gemini nebula. Preserved for comparison and future encodes. |
 | [event-horizon.webp](event-horizon.webp) | 3840 × 2160 | 726,434 | Gemini runtime derivative. Full resolution, lossy WebP at quality 92. |
+
+The 6,340,626-byte lossless Gemini original (`3840 × 2160`) is available in the [initial release commit](https://github.com/Nyxvel-labs/ai-interface-themes/blob/bcf66956f3c2dd8b9273a5457545aa5f1d0118b1/assets/originals/event-horizon.webp).
 
 ## SHA-256
 
@@ -20,12 +21,16 @@ f69295343a481ee5883eeed980d208fc2f6e11b9c3fe94bf3e838110458abf49  event-horizon.
 
 The derivative measured 42.96 dB RGB PSNR against the decoded source at the same dimensions. The denominator for the mean squared error includes all three channels and all pixels. Faint stars and gradients can still show local differences on a 4K display. The ordinary package build reads the checked-in bytes, so it needs no image encoder.
 
-To reproduce the delivery encode from the repository root, use Pillow 13.0.0 with libwebp 1.6.0.
+To reproduce the delivery encode, retrieve the source from Git history and use Pillow 13.0.0 with libwebp 1.6.0.
+
+```sh
+git show bcf66956f3c2dd8b9273a5457545aa5f1d0118b1:assets/originals/event-horizon.webp > event-horizon-original.webp
+```
 
 ```python
 from PIL import Image
 
-with Image.open("assets/originals/event-horizon.webp") as original:
+with Image.open("event-horizon-original.webp") as original:
     original.save("assets/event-horizon.webp", format="WEBP", quality=92, method=6)
 ```
 

@@ -23,6 +23,27 @@
   .bg-background-mode-toggle-track + span[aria-hidden="true"] { position: absolute; inset: 2px; width: 50%; background: #444; }
   [data-composer-utility-rail] { padding: .25rem .5rem; background: #212121; }
   [data-home-below-composer] { text-align: center; }
+  #layout[data-sidebar-collapsed] aside { display: none; }
+  #thread { height: 100vh; display: flex; flex-direction: column; background: rgb(14 14 14); }
+  #history { flex: 1; overflow: auto; padding: 1rem; }
+  #footer-backdrop { position: relative; isolation: isolate; --color-surface: rgb(14 14 14); --composer-radius: 1.5rem; }
+  #footer-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: -1rem 0 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--color-surface) calc(100% - var(--composer-radius)));
+  }
+  [data-thread-scroll-footer] { width: min(100%, 38rem); padding: .75rem; margin: auto; }
+  [data-thread-scroll-footer] [contenteditable] { max-block-size: 7.5rem; overflow: auto; }
+  [data-app-action-timeline-scroll] { position: relative; min-height: 100vh; }
+  #timeline-dock { position: absolute; inset: auto 0 0; --color-surface: rgb(14 14 14); background-color: var(--color-surface); }
+  #timeline-dock::before { content: ""; position: absolute; inset: -1rem 0 0; background-image: linear-gradient(transparent, var(--color-surface)); pointer-events: none; }
+  #timeline-dock > [data-thread-scroll-footer] { position: relative; width: 100%; padding-bottom: 24px; background-color: var(--color-surface); }
+  #timeline-dock .bg-surface, #timeline-neighbor { background-color: var(--color-surface); }
+  #timeline-neighbor, #timeline-padding { position: absolute; inset: auto 0 0; height: 24px; pointer-events: none; }
+  #timeline-dock form { position: relative; width: min(100%, 38rem); margin: auto; }
   @media(max-width:700px) { aside { display: none; } }
 </style>
 <body>
@@ -64,11 +85,36 @@
   </main>
 </div>
 <template id="thread-template">
-  <section id="thread" role="main"><article data-testid="conversation-turn-1">
-    <div data-message-author-role="assistant"><h1>A heading in a reply</h1><p>The response stays in the reading column.</p>
-      <svg viewBox="2.5 2.5 27 27"><path id="ordinary-path" stroke="currentColor"/></svg>
+  <section id="thread" role="main">
+    <div id="history" tabindex="0"><article data-testid="conversation-turn-1">
+      <div data-message-author-role="assistant"><h1>A heading in a reply</h1><p>The response stays in the reading column.</p>
+        <svg viewBox="2.5 2.5 27 27"><path id="ordinary-path" stroke="currentColor"/></svg>
+      </div>
+    </article></div>
+    <div id="footer-backdrop">
+      <div data-thread-scroll-footer></div>
     </div>
-  </article></section>
+  </section>
+</template>
+<template id="timeline-template">
+  <div data-app-action-timeline-scroll>
+    <article data-turn="assistant">A reply in the timeline layout.</article>
+    <div id="timeline-dock">
+      <div id="timeline-neighbor" class="background-example" aria-hidden="true"></div>
+      <div data-thread-scroll-footer="true">
+        <div id="timeline-padding" class="bg-surface" aria-hidden="true"></div>
+        <div data-pip-obstacle="thread-footer">
+          <form data-composer-placement="thread" data-chatgpt-composer>
+            <div id="timeline-composer-surface" class="bg-surface"></div>
+            <div data-composer-body>
+              <div id="prompt-textarea" contenteditable="true" role="textbox" aria-label="Prompt"></div>
+              <button type="button" class="bg-surface">Send</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 </body>
 </html>
